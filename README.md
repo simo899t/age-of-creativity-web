@@ -3,7 +3,7 @@
 WordPress block theme for the Age of Creativity research project.
 
 - **Front page:** an interactive timeline of creators (music, art, literature, science, 1400–1950). Each line is a life from birth to death; hovering shows who it is and their connections, clicking shows their details and connections underneath, and the field buttons and search narrow it down.
-- **Everything else:** ordinary WordPress pages built with blocks, so anyone can edit them. The theme ships ready-made sections (team grid, publication list, report download, event, contact, highlighted note, text next to image) under the *Age of Creativity* pattern category.
+- **Everything else:** ordinary WordPress pages built with blocks, so anyone can edit them. The theme ships ready-made sections (team grid, publication list, report download, event, past event, contact, highlighted note, text next to image) under the *Age of Creativity* pattern category.
 
 How to edit the site without touching code: [docs/editing-guide.md](docs/editing-guide.md).
 
@@ -24,7 +24,7 @@ docker compose up -d
 
 Open http://localhost:8080, run the WordPress installer, then go to **Appearance → Themes** and activate **Age of Creativity**. On activation the theme adds anything that's missing:
 
-- the pages Home, About, Team, Output (Database, Research, Reports), Events and Contact
+- the pages Home, About, Team, Output (Database, Research, Reports), Events (with Past events) and Contact
 - the main menu
 - the four fields and 52 example creators for the timeline
 - Home as the static front page, plus site title and tagline if they are still WordPress defaults

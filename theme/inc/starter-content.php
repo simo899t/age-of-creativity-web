@@ -5,7 +5,7 @@
  * When the theme is activated it fills in whatever is missing, and never
  * overwrites anything that already exists:
  *  - the four fields and the starter creators (only if there are no creators yet)
- *  - the pages: Home, About, Team, Output (Database, Research, Reports), Events, Contact
+ *  - the pages: Home, About, Team, Output (Database, Research, Reports), Events (Past events), Contact
  *  - a navigation menu linking them (only if the site has no menu yet)
  *  - the static front page, site title and tagline (only if still WordPress defaults)
  *
@@ -267,7 +267,15 @@ function aoc_install_pages() {
         'events' => [
             'title'   => 'Events',
             'excerpt' => 'Seminars, workshops and conferences organised by the project.',
-            'content' => aoc_render_pattern('event'),
+            'content' => aoc_render_pattern('event') .
+                '<!-- wp:paragraph {"className":"aoc-links"} -->
+<p class="aoc-links"><a href="' . esc_url(home_url('/events/past-events/')) . '">Past events</a></p>
+<!-- /wp:paragraph -->',
+        ],
+        'events/past-events' => [
+            'title'   => 'Past events',
+            'excerpt' => 'Seminars, workshops and conferences the project has held.',
+            'content' => aoc_past_events_content(),
         ],
         'contact' => [
             'title'   => 'Contact',
@@ -310,6 +318,21 @@ function aoc_install_pages() {
         }
     }
     return $ids;
+}
+
+/*
+ * Past events page: one "Past event" entry, for the Mini-Workshop on
+ * 26 November 2026. Only the name and date are known; the rest is left for
+ * the team to fill in.
+ */
+function aoc_past_events_content() {
+    return strtr(aoc_render_pattern('past-event'), [
+        'Day Month Year'     => '26 November 2026',
+        'Name of the event'  => 'Mini-Workshop',
+        'Where it took place' => 'Add the place',
+        'A short account of the event: what was discussed, who took part, and what came out of it. Add links to slides, recordings or photos if there are any.'
+            => 'Replace this with a short account of the workshop: what was discussed, who took part, and what came out of it. Add links to slides or photos if there are any.',
+    ]);
 }
 
 function aoc_output_index_content() {
@@ -362,12 +385,21 @@ function aoc_install_navigation($pages) {
             $link('output/reports', 'Reports')
         );
     }
+    $events = $link('events', 'Events');
+    if (!empty($pages['events']) && !empty($pages['events/past-events'])) {
+        $events = sprintf(
+            '<!-- wp:navigation-submenu {"label":"Events","type":"page","id":%d,"url":"%s","kind":"post-type"} -->%s<!-- /wp:navigation-submenu -->',
+            (int) $pages['events'],
+            esc_url(get_permalink($pages['events'])),
+            $link('events/past-events', 'Past events')
+        );
+    }
     $content = implode('', [
         '<!-- wp:navigation-link {"label":"Home","url":"' . esc_url(home_url('/')) . '","kind":"custom","isTopLevelLink":true} /-->',
         $link('about', 'About'),
         $link('team', 'Team'),
         $output,
-        $link('events', 'Events'),
+        $events,
         $link('contact', 'Contact'),
     ]);
     wp_insert_post([
