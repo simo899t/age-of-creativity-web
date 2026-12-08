@@ -24,7 +24,7 @@
       <p class="aoc-lead">Age of Creativity studies how creative work develops across a whole life, from first works to the last. We follow composers, artists, writers and scientists from the Renaissance to the twentieth century, and compare when and under what circumstances their work changed.</p>
       <!-- /wp:paragraph -->
       <!-- wp:paragraph {"className":"aoc-links"} -->
-      <p class="aoc-links"><a href="<?php echo esc_url(home_url('/about/')); ?>">Read about the project</a> <a href="<?php echo esc_url(home_url('/output/publications/')); ?>">Publications</a> <a href="<?php echo esc_url(home_url('/team/')); ?>">The team</a></p>
+      <p class="aoc-links"><a href="<?php echo esc_url(home_url('/about/')); ?>">Read about the project</a> <a href="<?php echo esc_url(home_url('/output/research/')); ?>">Research</a> <a href="<?php echo esc_url(home_url('/team/')); ?>">The team</a></p>
       <!-- /wp:paragraph -->
     </div>
     <!-- /wp:column -->

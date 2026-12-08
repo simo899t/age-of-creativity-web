@@ -24,7 +24,7 @@ docker compose up -d
 
 Open http://localhost:8080, run the WordPress installer, then go to **Appearance → Themes** and activate **Age of Creativity**. On activation the theme adds anything that's missing:
 
-- the pages Home, About, Team, Output (Database, Publications, Reports), Events and Contact
+- the pages Home, About, Team, Output (Database, Research, Reports), Events and Contact
 - the main menu
 - the four fields and 52 example creators for the timeline
 - Home as the static front page, plus site title and tagline if they are still WordPress defaults

@@ -71,7 +71,7 @@ a:where(:not(.wp-element-button)):hover {
   color: var(--wp--preset--color--ink);
 }
 
-/* A row of onward links: "Read about the project →  Publications →" */
+/* A row of onward links: "Read about the project →  Research →" */
 .aoc-links {
   display: flex;
   flex-wrap: wrap;

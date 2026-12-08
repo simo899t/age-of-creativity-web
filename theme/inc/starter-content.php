@@ -5,7 +5,7 @@
  * When the theme is activated it fills in whatever is missing, and never
  * overwrites anything that already exists:
  *  - the four fields and the starter creators (only if there are no creators yet)
- *  - the pages: Home, About, Team, Output (Database, Publications, Reports), Events, Contact
+ *  - the pages: Home, About, Team, Output (Database, Research, Reports), Events, Contact
  *  - a navigation menu linking them (only if the site has no menu yet)
  *  - the static front page, site title and tagline (only if still WordPress defaults)
  *
@@ -243,7 +243,7 @@ function aoc_install_pages() {
         ],
         'output' => [
             'title'   => 'Output',
-            'excerpt' => 'Data, publications and reports from the project.',
+            'excerpt' => 'Data, research and reports from the project.',
             'content' => '',
         ],
         'output/database' => [
@@ -254,9 +254,9 @@ function aoc_install_pages() {
                 aoc_block_p('The database is being built during the project. Describe here how researchers can access it, what it contains and how to cite it.') .
                 aoc_block_button('Explore the timeline', home_url('/')),
         ],
-        'output/publications' => [
-            'title'   => 'Publications',
-            'excerpt' => 'Articles, chapters and books by the project team.',
+        'output/research' => [
+            'title'   => 'Research',
+            'excerpt' => 'Articles, working papers and work in progress by the project team.',
             'content' => aoc_render_pattern('publication-list'),
         ],
         'output/reports' => [
@@ -315,7 +315,7 @@ function aoc_install_pages() {
 function aoc_output_index_content() {
     $rows = [
         ['Database', 'output/database', 'Life courses, works and connections of the creators we study. The front-page timeline is drawn from it.'],
-        ['Publications', 'output/publications', 'Articles, chapters and books by the project team.'],
+        ['Research', 'output/research', 'Articles, working papers and work in progress by the project team.'],
         ['Reports', 'output/reports', 'Reports and working papers for download.'],
     ];
     $out = '';
@@ -358,7 +358,7 @@ function aoc_install_navigation($pages) {
             (int) $pages['output'],
             esc_url(get_permalink($pages['output'])),
             $link('output/database', 'Database'),
-            $link('output/publications', 'Publications'),
+            $link('output/research', 'Research'),
             $link('output/reports', 'Reports')
         );
     }

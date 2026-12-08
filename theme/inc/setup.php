@@ -95,3 +95,25 @@ add_action('admin_notices', function () {
     );
     echo '</p></div>';
 });
+
+/* "Publications" under Output became "Research" (it also holds working papers
+   and work in progress). Send old links to the new page, unless someone has
+   since made a page at the old address again. */
+add_action('template_redirect', function () {
+    if (!is_404()) {
+        return;
+    }
+    $path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    $home = trim((string) wp_parse_url(home_url('/'), PHP_URL_PATH), '/');
+    if ($home !== '' && strpos($path, $home . '/') === 0) {
+        $path = substr($path, strlen($home) + 1);
+    }
+    if ($path !== 'output/publications') {
+        return;
+    }
+    $page = get_page_by_path('output/research');
+    if ($page && $page->post_status === 'publish') {
+        wp_safe_redirect(get_permalink($page), 301);
+        exit;
+    }
+});
