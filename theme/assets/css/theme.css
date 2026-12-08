@@ -183,48 +183,77 @@ a:where(:not(.wp-element-button)):hover {
 .aoc-nav .wp-block-navigation__submenu-icon {
   margin-left: 0.15rem;
 }
+/* Submenus (Output, Events): no box or shadow, just the site's hairlines.
+   The parent keeps its underline while open, and the panel starts flush under
+   it so the pointer never crosses a gap on the way down. */
 .aoc-nav .wp-block-navigation__submenu-container {
-  min-width: 12rem !important;
-  margin-top: 0.4rem;
-  padding: 0.4rem 0 !important;
+  min-width: 11rem !important;
+  margin: 0;
+  padding: 0 !important;
   border: 0 !important;
-  border-top: 1px solid var(--wp--preset--color--ink) !important;
+  border-top: 1px solid var(--wp--preset--color--line) !important;
+  border-bottom: 1px solid var(--wp--preset--color--line) !important;
   background: var(--wp--preset--color--paper) !important;
+  box-shadow: none !important;
 }
-/* The submenu opens on hover of its parent item. The 0.4rem offset above
-   leaves a strip that belongs to neither, so the pointer would drop the hover
-   on its way down and the menu would close. This invisible strip bridges it. */
-.aoc-nav .wp-block-navigation__submenu-container::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  height: calc(0.4rem + 2px);
+.aoc-nav .wp-block-navigation__submenu-container > .wp-block-navigation-item + .wp-block-navigation-item {
+  border-top: 1px solid var(--wp--preset--color--line);
 }
-/* Core collapses a closed submenu to 0×0 the instant the pointer leaves its
-   parent, so cutting the corner on the way to "Database" closes it. On
-   desktop, keep its size and close it after a short pause instead; hidden
-   elements take no clicks, so nothing else changes. */
+.aoc-nav .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+  width: 100%;
+  padding: 0.7rem 1.1rem !important;
+  font-weight: 400;
+  color: var(--wp--preset--color--ink-soft);
+}
+.aoc-nav .has-child:hover > .wp-block-navigation-item__content::after {
+  transform: scaleX(1);
+}
+.aoc-nav .wp-block-navigation__submenu-container .wp-block-navigation-item__label {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.3s var(--aoc-ease);
+}
+.aoc-nav .wp-block-navigation__submenu-container .wp-block-navigation-item__content:hover,
+.aoc-nav .wp-block-navigation__submenu-container .wp-block-navigation-item__content:focus-visible {
+  background: none;
+  color: var(--wp--preset--color--ink);
+}
+.aoc-nav .wp-block-navigation__submenu-container .wp-block-navigation-item__content:hover .wp-block-navigation-item__label,
+.aoc-nav .wp-block-navigation__submenu-container .wp-block-navigation-item__content:focus-visible .wp-block-navigation-item__label,
+.aoc-nav .wp-block-navigation__submenu-container .current-menu-item > .wp-block-navigation-item__content .wp-block-navigation-item__label,
+.aoc-nav .wp-block-navigation__submenu-container [aria-current="page"] .wp-block-navigation-item__label {
+  background-size: 100% 1px;
+}
+.aoc-nav .wp-block-navigation__submenu-container .current-menu-item > .wp-block-navigation-item__content,
+.aoc-nav .wp-block-navigation__submenu-container [aria-current="page"] {
+  color: var(--wp--preset--color--ink);
+}
+
+/* Desktop: open on hover and close almost at once on leaving (a short grace
+   so cutting the corner to an entry still works). Hovering the other menu
+   with a submenu closes this one straight away, so two never show together. */
 @media (hover: hover) and (min-width: 600px) {
   .aoc-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .has-child > .wp-block-navigation__submenu-container {
     width: auto;
     height: auto;
     overflow: visible;
-    transition: opacity 0.15s linear 0.3s, visibility 0s linear 0.45s;
+    transform: translateY(-0.25rem);
+    transition: opacity 0.12s linear 0.12s, transform 0.12s linear 0.12s, visibility 0s linear 0.24s;
   }
   .aoc-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .has-child:hover > .wp-block-navigation__submenu-container,
-  .aoc-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .has-child:focus-within > .wp-block-navigation__submenu-container,
   .aoc-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .has-child > [aria-expanded="true"] ~ .wp-block-navigation__submenu-container {
-    transition: opacity 0.1s linear, visibility 0s;
+    transform: none;
+    transition: opacity 0.15s linear, transform 0.2s var(--aoc-ease), visibility 0s;
+  }
+  .aoc-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__container:has(> .has-child:hover) > .has-child:not(:hover) > .wp-block-navigation__submenu-container {
+    visibility: hidden;
+    opacity: 0;
+    transition: none;
   }
 }
-.aoc-nav .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
-  width: 100%;
-  padding: 0.45rem 1rem;
-}
-.aoc-nav .wp-block-navigation__submenu-container .wp-block-navigation-item__content:hover {
-  background: var(--wp--preset--color--paper);
+@media (prefers-reduced-motion: reduce) {
+  .aoc-nav .wp-block-navigation__submenu-container {
+    transform: none !important;
+  }
 }
 /* Mobile menu overlay */
 .aoc-nav .wp-block-navigation__responsive-container.is-menu-open {
