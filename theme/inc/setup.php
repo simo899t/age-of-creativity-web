@@ -65,7 +65,7 @@ add_action('enqueue_block_editor_assets', function () {
 
 // Preload the two fonts used above the fold.
 add_action('wp_head', function () {
-    foreach (['inter.woff2', 'source-serif-4.woff2'] as $font) {
+    foreach (['fraunces.woff2', 'inter.woff2'] as $font) {
         printf('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url(get_theme_file_uri('assets/fonts/' . $font)));
     }
 }, 1);

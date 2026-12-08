@@ -10,6 +10,8 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   font-optical-sizing: auto;
+  /* Fraunces with its "soft" and "wonky" quirks off: crisp, not playful. */
+  font-variation-settings: "SOFT" 0, "WONK" 0;
 }
 
 ::selection {
@@ -17,7 +19,6 @@ body {
 }
 
 :where(h1, h2, h3) {
-  font-variation-settings: "opsz" 32;
   text-wrap: balance;
 }
 
@@ -107,6 +108,7 @@ a:where(:not(.wp-element-button)):hover {
   text-decoration: none;
 }
 .aoc-header__title {
+  font-variation-settings: "opsz" 36, "SOFT" 0, "WONK" 0;
   letter-spacing: -0.01em;
 }
 /* On the front page the big title in the timeline is the masthead. */
@@ -230,7 +232,7 @@ a:where(:not(.wp-element-button)):hover {
   background: var(--wp--preset--color--paper);
 }
 .aoc-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content {
-  font-family: var(--wp--preset--font-family--ui);
+  font-family: var(--wp--preset--font-family--display);
   font-size: 1.6rem;
   color: var(--wp--preset--color--ink);
 }
@@ -550,7 +552,7 @@ a:where(:not(.wp-element-button)):hover {
   color: var(--wp--preset--color--ink);
 }
 .aoc-callout > p:not(.aoc-eyebrow) {
-  font-family: var(--wp--preset--font-family--ui);
+  font-family: var(--wp--preset--font-family--display);
   font-size: 1.4rem;
   line-height: 1.4;
 }

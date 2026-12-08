@@ -42,6 +42,6 @@ Nothing that already exists is overwritten. The same step can be re-run from **A
 | `theme/inc/creators.php` | Creators post type, Fields taxonomy (colour + eras), Timeline settings page |
 | `theme/inc/starter-content.php` | First-run pages, menu and creators |
 | `theme/inc/data/starter-creators.json` | The example creators, taken from the original reference design |
-| `theme/assets/fonts/` | Inter (headlines) and Source Serif 4 (body text), SIL Open Font License, self-hosted. They stand in for SDU's licensed LL Brown and Lyon Text |
+| `theme/assets/fonts/` | Fraunces (wordmark, headings and text) and Inter (navigation, labels, buttons, timeline). SIL Open Font License, self-hosted |
 
 No build step: the block's JavaScript is plain browser JS.
