@@ -189,6 +189,34 @@ a:where(:not(.wp-element-button)):hover {
   border-top: 1px solid var(--wp--preset--color--ink) !important;
   background: var(--wp--preset--color--paper) !important;
 }
+/* The submenu opens on hover of its parent item. The 0.4rem offset above
+   leaves a strip that belongs to neither, so the pointer would drop the hover
+   on its way down and the menu would close. This invisible strip bridges it. */
+.aoc-nav .wp-block-navigation__submenu-container::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: calc(0.4rem + 2px);
+}
+/* Core collapses a closed submenu to 0×0 the instant the pointer leaves its
+   parent, so cutting the corner on the way to "Database" closes it. On
+   desktop, keep its size and close it after a short pause instead; hidden
+   elements take no clicks, so nothing else changes. */
+@media (hover: hover) and (min-width: 600px) {
+  .aoc-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .has-child > .wp-block-navigation__submenu-container {
+    width: auto;
+    height: auto;
+    overflow: visible;
+    transition: opacity 0.15s linear 0.3s, visibility 0s linear 0.45s;
+  }
+  .aoc-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .has-child:hover > .wp-block-navigation__submenu-container,
+  .aoc-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .has-child:focus-within > .wp-block-navigation__submenu-container,
+  .aoc-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .has-child > [aria-expanded="true"] ~ .wp-block-navigation__submenu-container {
+    transition: opacity 0.1s linear, visibility 0s;
+  }
+}
 .aoc-nav .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
   width: 100%;
   padding: 0.45rem 1rem;
