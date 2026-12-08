@@ -74,26 +74,26 @@
       "fluid": true,
       "fontFamilies": [
         {
-          "slug": "body",
-          "name": "Text serif (Source Serif 4)",
-          "fontFamily": "\"Source Serif 4\", Georgia, \"Times New Roman\", serif",
+          "slug": "display",
+          "name": "Fraunces (headings and text)",
+          "fontFamily": "Fraunces, Georgia, serif",
           "fontFace": [
             {
-              "fontFamily": "Source Serif 4",
+              "fontFamily": "Fraunces",
               "fontStyle": "normal",
-              "fontWeight": "400 700",
+              "fontWeight": "300 700",
               "fontDisplay": "swap",
               "src": [
-                "file:./assets/fonts/source-serif-4.woff2"
+                "file:./assets/fonts/fraunces.woff2"
               ]
             },
             {
-              "fontFamily": "Source Serif 4",
+              "fontFamily": "Fraunces",
               "fontStyle": "italic",
-              "fontWeight": "400 700",
+              "fontWeight": "300 700",
               "fontDisplay": "swap",
               "src": [
-                "file:./assets/fonts/source-serif-4-italic.woff2"
+                "file:./assets/fonts/fraunces-italic.woff2"
               ]
             }
           ]
@@ -233,7 +233,7 @@
       "blockGap": "1.4rem"
     },
     "typography": {
-      "fontFamily": "var(--wp--preset--font-family--body)",
+      "fontFamily": "var(--wp--preset--font-family--display)",
       "fontSize": "var(--wp--preset--font-size--medium)",
       "lineHeight": "1.7"
     },
@@ -256,16 +256,17 @@
           "text": "var(--wp--preset--color--ink)"
         },
         "typography": {
-          "fontFamily": "var(--wp--preset--font-family--ui)",
-          "fontWeight": "500",
+          "fontFamily": "var(--wp--preset--font-family--display)",
+          "fontWeight": "400",
           "lineHeight": "1.08",
-          "letterSpacing": "-0.03em"
+          "letterSpacing": "-0.02em"
         }
       },
       "h1": {
         "typography": {
           "fontSize": "var(--wp--preset--font-size--xx-large)",
-          "letterSpacing": "-0.045em"
+          "fontWeight": "360",
+          "letterSpacing": "-0.03em"
         }
       },
       "h2": {
@@ -276,8 +277,8 @@
       "h3": {
         "typography": {
           "fontSize": "var(--wp--preset--font-size--large)",
-          "fontWeight": "500",
-          "letterSpacing": "-0.015em"
+          "fontWeight": "450",
+          "letterSpacing": "-0.01em"
         }
       },
       "h4": {
@@ -344,9 +345,8 @@
       },
       "core/site-title": {
         "typography": {
-          "fontFamily": "var(--wp--preset--font-family--ui)",
-          "fontWeight": "500",
-          "letterSpacing": "-0.02em"
+          "fontFamily": "var(--wp--preset--font-family--display)",
+          "fontWeight": "450"
         }
       },
       "core/quote": {
