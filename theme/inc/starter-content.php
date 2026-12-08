@@ -117,6 +117,12 @@ function aoc_install_creators() {
             update_term_meta($id, 'aoc_eras', aoc_format_eras($f['eras']));
         } else {
             $id = $term->term_id;
+            // Fields still on the pre-SDU starter colours move to the SDU palette;
+            // a colour someone picked by hand is left alone.
+            $old = strtoupper((string) get_term_meta($id, 'aoc_color', true));
+            if (in_array($old, ['#4C5FD5', '#2F8F6B', '#C2405A', '#C08414'], true)) {
+                update_term_meta($id, 'aoc_color', $f['color']);
+            }
         }
         $field_ids[$f['slug']] = (int) $id;
     }

@@ -37,7 +37,7 @@ The people on the timeline are not on a page. They have their own section in the
 
 - **Add a person:** Creators → Add creator. Fill in the name, year born, year died (leave empty if alive), pick a field, write one or two sentences, and tick who they're connected to. Click **Publish**.
 - **Edit or remove a person:** Creators → All creators, then click the name, or hover and choose *Trash*.
-- **Fields and their colours:** Creators → Fields. Each field has a colour and a list of eras (one per line, for example `Baroque, 1600, 1750`). The eras appear under the timeline when that field is selected.
+- **Fields and their colours:** Creators → Fields. Each field has a colour (the colour picker suggests SDU's brand colours) and a list of eras (one per line, for example `Baroque, 1600, 1750`). The eras appear under the timeline when that field is selected.
 - **Years shown and the general periods:** Creators → Timeline settings.
 
 A connection only needs ticking on one of the two people; the line is drawn both ways.
@@ -50,7 +50,7 @@ The big title and the question on the front page come from **Settings → Genera
 
 ## Colours and fonts
 
-**Appearance → Editor → Styles** changes colours and type sizes across the whole site. The field colours on the timeline are set under *Creators → Fields* instead.
+**Appearance → Editor → Styles** changes colours and type sizes across the whole site. The palette is SDU's: black and white for most things, sand for the footer, red only for thin lines such as a hovered link's underline. Keep body text black, as SDU's design guide asks. The field colours on the timeline are set under *Creators → Fields* instead.
 
 ## If something goes missing
 
