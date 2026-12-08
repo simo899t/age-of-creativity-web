@@ -19,10 +19,18 @@ To show a large picture under a page's title, set a **Featured image** in the sa
 The site comes with sections that already look right, so you only have to replace the text:
 
 1. Click **+** (top left), choose **Patterns**, then the **Age of Creativity** category.
-2. Click one to add it: *Team members*, *Publication list*, *Report for download*, *Event*, *Contact details*, *Highlighted note* or *Text next to an image*.
+2. Click one to add it: *Team members*, *Publication list*, *Report for download*, *Event*, *Past event*, *Contact details*, *Highlighted note* or *Text next to an image*.
 3. Replace the example text. To change a photo, click it and choose **Replace**.
 
 To add another person, publication or programme line, select an existing one and use **Duplicate** from the ⋮ menu in the small toolbar above it.
+
+## Move an event to Past events
+
+When an event has taken place, add it to **Pages → Past events** (it sits under *Events* in the menu):
+
+1. Open *Past events*, select the newest entry and use **Duplicate** from the ⋮ menu, or add the *Past event* section from **Patterns**.
+2. Drag the new entry to the top, so the newest event comes first, and fill in the date, name, place and a few sentences on how it went.
+3. Remove the event from the *Events* page if it is still there, and **Save** both pages.
 
 ## Add a page or change the menu
 
