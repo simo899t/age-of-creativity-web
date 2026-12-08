@@ -32,7 +32,8 @@ When an event has taken place, add it to **Pages → Past events** (it sits unde
 
 1. Open *Past events*, select the newest entry and use **Duplicate** from the ⋮ menu, or add the *Past event* section from **Patterns**.
 2. Drag the new entry to the top, so the newest event comes first, and fill in the date, name, place and a few sentences on how it went.
-3. Remove the event from the *Events* page if it is still there, and **Save** both pages.
+3. **Photos (optional):** under the text of each entry there is a photo slot. Click **Media Library** (or **Upload**), tick one or more photos and click **Create a new gallery**, then **Insert gallery**. One photo fills the width, several sit side by side. Click a photo to add a caption or *Alternative text* (a short description for people who can't see it). Leave the slot empty and nothing shows on the site. If an entry has no slot, add a **Gallery** block under its text.
+4. Remove the event from the *Events* page if it is still there, and **Save** both pages.
 
 ## Add a page or change the menu
 
