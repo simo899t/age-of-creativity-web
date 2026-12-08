@@ -262,7 +262,7 @@ add_action('pre_get_posts', function ($q) {
 
 function aoc_field_color($term_id) {
     $c = get_term_meta($term_id, 'aoc_color', true);
-    return sanitize_hex_color($c) ?: '#6b665e';
+    return sanitize_hex_color($c) ?: '#555555';
 }
 
 /** "Baroque, 1600, 1750" per line → [['label'=>..,'start'=>..,'end'=>..], ...] */
@@ -288,11 +288,11 @@ function aoc_format_eras(array $eras) {
 }
 
 function aoc_field_form_rows($term = null) {
-    $color = $term ? aoc_field_color($term->term_id) : '#4c5fd5';
+    $color = $term ? aoc_field_color($term->term_id) : '#e07e3c';
     $eras  = $term ? (string) get_term_meta($term->term_id, 'aoc_eras', true) : '';
     $order = $term ? (int) get_term_meta($term->term_id, 'aoc_order', true) : 0;
     $rows = [
-        ['aoc_color', __('Colour', 'aoc'), '<input type="color" name="aoc_color" id="aoc_color" value="' . esc_attr($color) . '">', __('Used for this field\'s dots and lines on the timeline.', 'aoc')],
+        ['aoc_color', __('Colour', 'aoc'), '<input type="color" name="aoc_color" id="aoc_color" value="' . esc_attr($color) . '" list="aoc-sdu-colours"><datalist id="aoc-sdu-colours"><option value="#e07e3c"><option value="#789d4a"><option value="#d05a57"><option value="#7a6040"><option value="#f2c75c"><option value="#aeb862"><option value="#e1bbb4"><option value="#ddcba4"></datalist>', __('Used for this field\'s dots and lines on the timeline. The suggested swatches are SDU\'s brand colours.', 'aoc')],
         ['aoc_order', __('Order', 'aoc'), '<input type="number" name="aoc_order" id="aoc_order" value="' . esc_attr($order) . '" style="width:6rem">', __('Fields are listed from lowest to highest number.', 'aoc')],
         ['aoc_eras', __('Eras', 'aoc'), '<textarea name="aoc_eras" id="aoc_eras" rows="6" style="width:100%;font-family:monospace">' . esc_textarea($eras) . '</textarea>', __('One era per line: name, start year, end year. Example: Baroque, 1600, 1750. Shown under the timeline when this field is selected.', 'aoc')],
     ];
@@ -316,7 +316,7 @@ $aoc_save_field = function ($term_id) {
         return;
     }
     if (isset($_POST['aoc_color'])) {
-        update_term_meta($term_id, 'aoc_color', sanitize_hex_color(wp_unslash($_POST['aoc_color'])) ?: '#6b665e');
+        update_term_meta($term_id, 'aoc_color', sanitize_hex_color(wp_unslash($_POST['aoc_color'])) ?: '#555555');
     }
     if (isset($_POST['aoc_order'])) {
         update_term_meta($term_id, 'aoc_order', (int) $_POST['aoc_order']);

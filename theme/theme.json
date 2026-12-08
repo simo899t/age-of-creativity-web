@@ -13,8 +13,8 @@
       "palette": [
         {
           "slug": "paper",
-          "color": "#F6F3EC",
-          "name": "Paper"
+          "color": "#FFFFFF",
+          "name": "Page (SDU white)"
         },
         {
           "slug": "surface",
@@ -23,48 +23,48 @@
         },
         {
           "slug": "tint",
-          "color": "#EDE7DA",
-          "name": "Light tint"
+          "color": "#DDCBA4",
+          "name": "SDU sand"
         },
         {
           "slug": "line",
-          "color": "#DED8CC",
+          "color": "#D6D6D6",
           "name": "Line"
         },
         {
           "slug": "ink-soft",
-          "color": "#57534B",
-          "name": "Soft ink"
+          "color": "#555555",
+          "name": "Soft black"
         },
         {
           "slug": "ink",
-          "color": "#1D1C1A",
-          "name": "Ink"
+          "color": "#000000",
+          "name": "SDU black"
         },
         {
           "slug": "accent",
-          "color": "#8C2F39",
-          "name": "Oxblood"
+          "color": "#D05A57",
+          "name": "SDU red"
         },
         {
           "slug": "music",
-          "color": "#4C5FD5",
-          "name": "Music"
+          "color": "#E07E3C",
+          "name": "Music (SDU orange)"
         },
         {
           "slug": "art",
-          "color": "#2F8F6B",
-          "name": "Art"
+          "color": "#789D4A",
+          "name": "Art (SDU green)"
         },
         {
           "slug": "literature",
-          "color": "#C2405A",
-          "name": "Literature"
+          "color": "#D05A57",
+          "name": "Literature (SDU red)"
         },
         {
           "slug": "science",
-          "color": "#C08414",
-          "name": "Science"
+          "color": "#7A6040",
+          "name": "Science (SDU brown)"
         }
       ]
     },
@@ -75,7 +75,7 @@
       "fontFamilies": [
         {
           "slug": "body",
-          "name": "Source Serif",
+          "name": "Text serif (Source Serif 4)",
           "fontFamily": "\"Source Serif 4\", Georgia, \"Times New Roman\", serif",
           "fontFace": [
             {
@@ -99,33 +99,8 @@
           ]
         },
         {
-          "slug": "display",
-          "name": "Fraunces",
-          "fontFamily": "Fraunces, Georgia, serif",
-          "fontFace": [
-            {
-              "fontFamily": "Fraunces",
-              "fontStyle": "normal",
-              "fontWeight": "300 700",
-              "fontDisplay": "swap",
-              "src": [
-                "file:./assets/fonts/fraunces.woff2"
-              ]
-            },
-            {
-              "fontFamily": "Fraunces",
-              "fontStyle": "italic",
-              "fontWeight": "300 700",
-              "fontDisplay": "swap",
-              "src": [
-                "file:./assets/fonts/fraunces-italic.woff2"
-              ]
-            }
-          ]
-        },
-        {
           "slug": "ui",
-          "name": "Inter",
+          "name": "Headline sans (Inter)",
           "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
           "fontFace": [
             {
@@ -233,7 +208,7 @@
         {
           "slug": "soft",
           "name": "Soft",
-          "shadow": "0 10px 30px -18px rgba(29, 28, 26, 0.35)"
+          "shadow": "0 10px 30px -18px rgba(0, 0, 0, 0.3)"
         }
       ]
     },
@@ -265,7 +240,7 @@
     "elements": {
       "link": {
         "color": {
-          "text": "var(--wp--preset--color--accent)"
+          "text": "var(--wp--preset--color--ink)"
         },
         "typography": {
           "textDecoration": "underline"
@@ -315,7 +290,7 @@
       "button": {
         "color": {
           "background": "var(--wp--preset--color--ink)",
-          "text": "var(--wp--preset--color--paper)"
+          "text": "var(--wp--preset--color--surface)"
         },
         "typography": {
           "fontFamily": "var(--wp--preset--font-family--ui)",
@@ -336,13 +311,13 @@
         },
         ":hover": {
           "color": {
-            "background": "var(--wp--preset--color--accent)",
-            "text": "#ffffff"
+            "background": "var(--wp--preset--color--tint)",
+            "text": "var(--wp--preset--color--ink)"
           }
         },
         ":focus": {
           "outline": {
-            "color": "var(--wp--preset--color--accent)",
+            "color": "var(--wp--preset--color--ink)",
             "offset": "3px",
             "style": "solid",
             "width": "2px"
@@ -369,8 +344,9 @@
       },
       "core/site-title": {
         "typography": {
-          "fontFamily": "var(--wp--preset--font-family--display)",
-          "fontWeight": "450"
+          "fontFamily": "var(--wp--preset--font-family--ui)",
+          "fontWeight": "500",
+          "letterSpacing": "-0.02em"
         }
       },
       "core/quote": {

@@ -25,7 +25,7 @@
     {
       "slug": "music",
       "name": "Music",
-      "color": "#4C5FD5",
+      "color": "#E07E3C",
       "order": 1,
       "eras": [
         {
@@ -58,7 +58,7 @@
     {
       "slug": "art",
       "name": "Art",
-      "color": "#2F8F6B",
+      "color": "#789D4A",
       "order": 2,
       "eras": [
         {
@@ -91,7 +91,7 @@
     {
       "slug": "literature",
       "name": "Literature",
-      "color": "#C2405A",
+      "color": "#D05A57",
       "order": 3,
       "eras": [
         {
@@ -124,7 +124,7 @@
     {
       "slug": "science",
       "name": "Science",
-      "color": "#C08414",
+      "color": "#7A6040",
       "order": 4,
       "eras": [
         {

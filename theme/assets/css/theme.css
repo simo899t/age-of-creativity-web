@@ -28,10 +28,16 @@ body {
 a {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.2s;
+}
+/* SDU: text stays black; colour only marks the line under a hovered link. */
+a:where(:not(.wp-element-button)):hover {
+  text-decoration-color: var(--wp--preset--color--accent);
+  text-decoration-thickness: 2px;
 }
 
 :focus-visible {
-  outline: 2px solid var(--wp--preset--color--accent);
+  outline: 2px solid var(--wp--preset--color--ink);
   outline-offset: 3px;
 }
 
@@ -83,7 +89,7 @@ a {
 }
 .aoc-links a::after {
   content: " →";
-  color: var(--wp--preset--color--accent);
+  color: var(--wp--preset--color--ink);
 }
 .aoc-links a:hover {
   border-bottom-color: var(--wp--preset--color--ink);
@@ -101,7 +107,6 @@ a {
   text-decoration: none;
 }
 .aoc-header__title {
-  font-variation-settings: "opsz" 36, "SOFT" 0, "WONK" 0;
   letter-spacing: -0.01em;
 }
 /* On the front page the big title in the timeline is the masthead. */
@@ -110,6 +115,32 @@ a {
 }
 .aoc-is-home .aoc-header {
   border-bottom-color: transparent;
+}
+
+/* SDU logo, top right. Clear space: at least one letter height above and
+   below, and two to the side (SDU brand guide, "Logo"). */
+.aoc-header__end {
+  gap: 3rem;
+}
+.aoc-sdu-logo {
+  flex: none;
+  margin: 0;
+}
+.aoc-sdu-logo a,
+.aoc-sdu-logo img {
+  display: block;
+}
+.aoc-sdu-logo img {
+  width: 100px;
+  height: auto;
+}
+@media (max-width: 599px) {
+  .aoc-header__end {
+    gap: 1.5rem;
+  }
+  .aoc-sdu-logo img {
+    width: 76px !important;
+  }
 }
 
 .aoc-nav .wp-block-navigation__container {
@@ -171,7 +202,7 @@ a {
   background: var(--wp--preset--color--paper);
 }
 .aoc-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content {
-  font-family: var(--wp--preset--font-family--display);
+  font-family: var(--wp--preset--font-family--ui);
   font-size: 1.6rem;
   color: var(--wp--preset--color--ink);
 }
@@ -361,7 +392,7 @@ a {
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.12em;
-  color: var(--wp--preset--color--accent);
+  color: var(--wp--preset--color--ink);
 }
 .aoc-cards .wp-block-column {
   display: flex;
@@ -400,7 +431,7 @@ a {
   float: right;
   font-family: var(--aoc-ui);
   font-size: 1.1rem;
-  color: var(--wp--preset--color--accent);
+  color: var(--wp--preset--color--ink);
   transition: transform 0.25s var(--aoc-ease);
 }
 .aoc-link-row:hover h3 a::before {
@@ -423,12 +454,13 @@ a {
   content: "→";
   display: inline-block;
   margin-left: 0.5rem;
-  color: var(--wp--preset--color--accent);
+  color: var(--wp--preset--color--ink);
   transition: transform 0.25s var(--aoc-ease);
 }
 .wp-block-button.is-style-aoc-quiet .wp-block-button__link:hover {
   background: none;
-  color: var(--wp--preset--color--accent);
+  color: var(--wp--preset--color--ink);
+  box-shadow: inset 0 -2px 0 var(--wp--preset--color--accent);
 }
 .wp-block-button.is-style-aoc-quiet .wp-block-button__link:hover::after {
   transform: translateX(4px);
@@ -487,13 +519,12 @@ a {
   margin: 0;
 }
 .aoc-callout > .aoc-eyebrow {
-  color: var(--wp--preset--color--accent);
+  color: var(--wp--preset--color--ink);
 }
 .aoc-callout > p:not(.aoc-eyebrow) {
-  font-family: var(--wp--preset--font-family--display);
+  font-family: var(--wp--preset--font-family--ui);
   font-size: 1.4rem;
   line-height: 1.4;
-  font-variation-settings: "opsz" 72, "SOFT" 0, "WONK" 0;
 }
 .aoc-callout > * + * {
   margin-top: 0.4rem;
@@ -602,7 +633,7 @@ a {
   border-radius: 0;
   background: none;
   box-shadow: none;
-  color: var(--wp--preset--color--accent);
+  color: var(--wp--preset--color--ink);
   font-size: 0.82rem;
   font-weight: 500;
 }
@@ -677,7 +708,8 @@ a {
   text-decoration: none;
 }
 .aoc-post-item .wp-block-post-title a:hover {
-  color: var(--wp--preset--color--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--wp--preset--color--accent);
 }
 .aoc-post-item > * {
   margin: 0;
@@ -718,19 +750,17 @@ a {
   cursor: pointer;
 }
 .aoc-copy-btn:hover {
-  color: var(--wp--preset--color--accent);
+  border-bottom-color: var(--wp--preset--color--accent);
 }
 .aoc-copy-btn.is-copied::after {
   content: " ✓ Copied";
-  color: var(--wp--preset--color--art);
 }
 
 /* ---------- Footer ---------- */
 .aoc-footer {
-  border-top: 1px solid var(--wp--preset--color--line);
   font-family: var(--aoc-ui);
   font-size: 0.875rem;
-  color: var(--wp--preset--color--ink-soft);
+  color: var(--wp--preset--color--ink);
 }
 .aoc-footer__row {
   gap: 1.5rem 3rem;
@@ -747,13 +777,6 @@ a {
 .aoc-footer__logo {
   margin: 0;
 }
-.aoc-footer__logo img {
-  opacity: 0.85;
-  transition: opacity 0.2s;
-}
-.aoc-footer__logo a:hover img {
-  opacity: 1;
-}
 
 /* ---------- Small screens ---------- */
 @media (max-width: 781px) {
@@ -765,9 +788,6 @@ a {
 /* No stray page-colour strip above the footer */
 .wp-site-blocks > footer {
   margin-block-start: 0;
-}
-.aoc-footer__logo img {
-  mix-blend-mode: multiply;
 }
 
 /* WordPress zeroes padding on nested global-padding groups, which left full-

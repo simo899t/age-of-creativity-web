@@ -38,10 +38,10 @@
         ),
         el('div', { className: 'aoc-tl-editor__card' },
           el('svg', { viewBox: '0 0 120 40', width: 120, height: 40, 'aria-hidden': true },
-            el('rect', { x: 4, y: 8, width: 46, height: 4, rx: 2, fill: '#4C5FD5' }),
-            el('rect', { x: 30, y: 18, width: 52, height: 4, rx: 2, fill: '#2F8F6B' }),
-            el('rect', { x: 58, y: 28, width: 40, height: 4, rx: 2, fill: '#C2405A' }),
-            el('rect', { x: 76, y: 8, width: 38, height: 4, rx: 2, fill: '#C08414' })
+            el('rect', { x: 4, y: 8, width: 46, height: 4, rx: 2, fill: '#E07E3C' }),
+            el('rect', { x: 30, y: 18, width: 52, height: 4, rx: 2, fill: '#789D4A' }),
+            el('rect', { x: 58, y: 28, width: 40, height: 4, rx: 2, fill: '#D05A57' }),
+            el('rect', { x: 76, y: 8, width: 38, height: 4, rx: 2, fill: '#7A6040' })
           ),
           el('strong', null, __('Creators timeline', 'aoc')),
           el('p', null,

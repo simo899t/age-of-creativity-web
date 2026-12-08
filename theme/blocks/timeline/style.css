@@ -1,12 +1,11 @@
 /* Creators timeline block */
 .aoc-tl {
-  --aoc-ink: var(--wp--preset--color--ink, #1d1c1a);
-  --aoc-soft: var(--wp--preset--color--ink-soft, #57534b);
-  --aoc-line: var(--wp--preset--color--line, #ded8cc);
-  --aoc-paper: var(--wp--preset--color--paper, #f6f3ec);
+  --aoc-ink: var(--wp--preset--color--ink, #000);
+  --aoc-soft: var(--wp--preset--color--ink-soft, #555);
+  --aoc-line: var(--wp--preset--color--line, #d6d6d6);
+  --aoc-paper: var(--wp--preset--color--paper, #fff);
   --aoc-surface: var(--wp--preset--color--surface, #fff);
   --aoc-ui-font: var(--wp--preset--font-family--ui, system-ui, sans-serif);
-  --aoc-display: var(--wp--preset--font-family--display, Georgia, serif);
   --ease: cubic-bezier(0.25, 1, 0.5, 1);
   position: relative;
   color: var(--aoc-ink);
@@ -37,20 +36,20 @@
   text-transform: uppercase;
   color: var(--aoc-soft);
 }
+/* The project name is set in the headline typeface rather than a drawn
+   wordmark: SDU's brand guide reserves project logos for SDU Communication. */
 .aoc-tl-title {
   margin: 0;
-  font-family: var(--aoc-display);
+  font-family: var(--aoc-ui-font);
   font-size: clamp(3rem, 9vw, 7rem);
-  font-weight: 360;
-  font-variation-settings: "opsz" 144, "SOFT" 0, "WONK" 0;
+  font-weight: 500;
   line-height: 0.95;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.055em;
 }
 .aoc-tl-title em {
-  font-style: italic;
-  font-weight: 300;
+  font-style: normal;
+  font-weight: 400;
   color: var(--aoc-soft);
-  padding: 0 0.04em;
 }
 .aoc-tl-question {
   margin: 1.4rem auto 0;
@@ -139,7 +138,7 @@
   opacity: 0.8;
 }
 .aoc-tl.has-no-match .aoc-tl-search {
-  border-bottom-color: #b4472e;
+  border-bottom-color: var(--wp--preset--color--accent, #d05a57);
 }
 
 /* ---------- Hover read-out (replaces a floating tooltip) ---------- */
@@ -172,10 +171,10 @@
 }
 .aoc-tl-readout-name {
   flex: none;
-  font-family: var(--aoc-display);
-  font-size: 1.2rem;
-  font-weight: 450;
-  font-variation-settings: "opsz" 36;
+  font-family: var(--aoc-ui-font);
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
 }
 .aoc-tl-readout-meta {
   flex: none;
@@ -371,7 +370,7 @@
   margin-top: -1.5px;
   border-radius: 2px;
   background: var(--c);
-  opacity: 0.6;
+  opacity: 0.75;
   transform-origin: left center;
   transition: opacity 0.25s, height 0.2s, margin 0.2s;
 }
@@ -489,7 +488,7 @@
   border-left-color: color-mix(in srgb, var(--c) 45%, transparent);
 }
 .aoc-tl-eras.is-field .aoc-tl-era span {
-  color: color-mix(in srgb, var(--c) 70%, var(--aoc-ink));
+  color: var(--aoc-ink);
 }
 
 /* ---------- Legend / detail card ---------- */

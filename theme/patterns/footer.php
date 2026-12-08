@@ -21,7 +21,7 @@
     <!-- /wp:group -->
 
     <!-- wp:image {"width":"112px","sizeSlug":"full","linkDestination":"custom","className":"aoc-footer__logo"} -->
-    <figure class="wp-block-image size-full is-resized aoc-footer__logo"><a href="https://www.sdu.dk"><img src="<?php echo esc_url(get_theme_file_uri('assets/img/sdu-logo.png')); ?>" alt="University of Southern Denmark" style="width:112px"/></a></figure>
+    <figure class="wp-block-image size-full is-resized aoc-footer__logo"><a href="https://www.sdu.dk"><img src="<?php echo esc_url(get_theme_file_uri('assets/img/sdu-logo.png')); ?>" alt="University of Southern Denmark (SDU)" style="width:112px"/></a></figure>
     <!-- /wp:image -->
   </div>
   <!-- /wp:group -->
