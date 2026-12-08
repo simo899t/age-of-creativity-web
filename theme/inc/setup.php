@@ -117,3 +117,9 @@ add_action('template_redirect', function () {
         exit;
     }
 });
+
+/* A gallery with no photos in it (e.g. the photo slot of a Past event that
+   nobody has filled yet) shows nothing on the site instead of an empty gap. */
+add_filter('render_block_core/gallery', function ($html, $block) {
+    return empty($block['innerBlocks']) ? '' : $html;
+}, 10, 2);

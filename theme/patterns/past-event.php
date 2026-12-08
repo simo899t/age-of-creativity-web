@@ -4,7 +4,7 @@
  * Slug: aoc/past-event
  * Categories: aoc
  * Keywords: past event, previous, archive, workshop, seminar, report, recap
- * Description: A ruled entry for an event that has taken place: the date on the left, then the title, place and a short account. Put the newest at the top; duplicate an entry to add another.
+ * Description: A ruled entry for an event that has taken place: the date on the left, then the title, place, a short account and optional photos. Put the newest at the top; duplicate an entry to add another.
  */
 ?>
 <!-- wp:columns {"className":"aoc-past-event","style":{"spacing":{"blockGap":{"left":"0"}}}} -->
@@ -28,6 +28,9 @@
     <!-- wp:paragraph -->
     <p>A short account of the event: what was discussed, who took part, and what came out of it. Add links to slides, recordings or photos if there are any.</p>
     <!-- /wp:paragraph -->
+    <!-- wp:gallery {"linkTo":"none","sizeSlug":"large","className":"aoc-past-event__images"} -->
+    <figure class="wp-block-gallery has-nested-images columns-default is-cropped aoc-past-event__images"></figure>
+    <!-- /wp:gallery -->
   </div>
   <!-- /wp:column -->
 </div>

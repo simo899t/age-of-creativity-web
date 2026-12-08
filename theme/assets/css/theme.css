@@ -836,6 +836,54 @@ a:where(:not(.wp-element-button)):hover {
 .aoc-past-event .aoc-fact + p {
   margin-top: 0.9rem;
 }
+/* Photos: one fills the column, two or more sit side by side, cropped to the
+   same shape. Captions go under the photo in small type, not over it. */
+.aoc-past-event__images.wp-block-gallery {
+  --wp--style--gallery-gap-default: 0.5rem;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+}
+/* :not(#aoc) matches the strength of core's own gallery selectors. */
+.aoc-past-event__images.wp-block-gallery.has-nested-images figure.wp-block-image:not(#aoc) {
+  flex-direction: column;
+  justify-content: flex-start;
+  align-self: flex-start;
+}
+.aoc-past-event__images.wp-block-gallery.has-nested-images figure.wp-block-image:not(#aoc) img {
+  flex: none;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 0;
+}
+.aoc-past-event__images.wp-block-gallery.has-nested-images figure.wp-block-image:only-child:not(#aoc) img {
+  aspect-ratio: auto;
+}
+.aoc-past-event__images.wp-block-gallery.has-nested-images figure.wp-block-image figcaption,
+.aoc-past-event__images.wp-block-gallery > figcaption {
+  position: static;
+  max-height: none;
+  margin: 0;
+  padding: 0.45rem 0 0;
+  overflow: visible;
+  background: none;
+  color: var(--wp--preset--color--ink-soft);
+  font-family: var(--aoc-ui);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  text-align: left;
+  text-shadow: none;
+  backdrop-filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.aoc-past-event__images.wp-block-gallery > figcaption {
+  flex-basis: 100%;
+  padding-top: 0;
+}
+.aoc-past-event__images.wp-block-gallery.has-nested-images figure.wp-block-image:has(figcaption)::before {
+  content: none;
+}
 
 /* ---------- Posts list ---------- */
 .aoc-post-list {
