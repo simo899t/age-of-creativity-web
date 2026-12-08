@@ -565,19 +565,51 @@ a:where(:not(.wp-element-button)):hover {
   border-radius: 0;
 }
 
-/* ---------- Team ---------- */
-.aoc-people {
-  gap: var(--wp--preset--spacing--50) 2rem !important;
-  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)) !important;
+/* ---------- Team ----------
+   A masthead, not a card grid: one person per row, divided by hairlines.
+   Small portrait on the left (8.5rem), name and role beside it, and the bio on the
+   same 5/12 axis as the page lead and body text. Pages saved with the
+   earlier grid layout get the same rows. */
+.wp-block-group.aoc-people {
+  display: block !important;
   margin-top: 0;
+  border-bottom: 1px solid var(--wp--preset--color--line);
+}
+.wp-block-group.aoc-people > .aoc-person {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, calc(100% * 5 / 12 - 8.5rem)) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+  margin: 0 !important;
+  padding: 1.5rem 0 2.25rem;
+  border-top: 1px solid var(--wp--preset--color--line);
+}
+.wp-block-group.aoc-people > .aoc-person:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 .aoc-person > * {
   margin: 0 !important;
 }
+.aoc-people > .aoc-person > .aoc-person__photo {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  margin-top: 0.35rem !important;
+}
+.aoc-people > .aoc-person > .aoc-person__name,
+.aoc-people > .aoc-person > .aoc-person__role {
+  grid-column: 2;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+.aoc-people > .aoc-person > p:not(.aoc-person__role) {
+  grid-column: 3;
+  grid-row: 1 / span 3;
+  max-width: 38rem;
+}
 .aoc-person__photo {
   overflow: hidden;
-  margin-bottom: 1rem !important;
-  background: var(--wp--preset--color--tint);
+  background: #efefef;
 }
 .aoc-person__photo img {
   display: block;
@@ -585,28 +617,55 @@ a:where(:not(.wp-element-button)):hover {
   height: auto;
   aspect-ratio: 4 / 5 !important;
   object-fit: cover;
-  filter: grayscale(1) contrast(1.05);
-  transition: filter 0.6s var(--aoc-ease), transform 0.8s var(--aoc-ease);
+  object-position: 50% 30%;
+  filter: grayscale(1);
+  transition: filter 0.6s var(--aoc-ease);
 }
 .aoc-person:hover .aoc-person__photo img {
-  filter: none;
-  transform: scale(1.02);
+  filter: grayscale(0);
 }
 .aoc-person__name {
-  font-size: 1.15rem;
-  line-height: 1.25;
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 .aoc-person__role {
-  margin-top: 0.15rem !important;
+  margin-top: 0.55rem !important;
   font-family: var(--aoc-ui);
-  font-size: 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--wp--preset--color--ink-soft);
 }
 .aoc-person > p:not(.aoc-person__role) {
-  margin-top: 0.75rem !important;
-  font-size: 0.95rem;
-  line-height: 1.55;
-  color: var(--wp--preset--color--ink-soft);
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--wp--preset--color--ink);
+}
+@media (max-width: 699px) {
+  .wp-block-group.aoc-people > .aoc-person {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    padding: 1.25rem 0 1.75rem;
+  }
+  .aoc-people > .aoc-person > .aoc-person__photo {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin-top: 0.2rem !important;
+  }
+  .aoc-people > .aoc-person > .aoc-person__name,
+  .aoc-people > .aoc-person > .aoc-person__role {
+    grid-column: 2;
+    padding-right: 0;
+    padding-left: 1rem;
+  }
+  .aoc-people > .aoc-person > p:not(.aoc-person__role) {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin-top: 1rem !important;
+  }
 }
 /* Team pages made with the earlier column layout */
 .wp-block-columns.aoc-people {

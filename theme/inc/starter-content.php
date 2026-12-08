@@ -192,7 +192,7 @@ function aoc_person_block($name, $role, $bio, $img = '') {
 
 function aoc_team_page_content() {
     $bio = 'Two or three sentences about research interests and role in the project.';
-    return '<!-- wp:group {"align":"wide","className":"aoc-people","layout":{"type":"grid","minimumColumnWidth":"13rem"}} -->
+    return '<!-- wp:group {"align":"wide","className":"aoc-people","layout":{"type":"default"}} -->
 <div class="wp-block-group alignwide aoc-people">'
         . aoc_person_block('Name Surname', 'Principal investigator', $bio)
         . aoc_person_block('Name Surname', 'Postdoctoral researcher', $bio)

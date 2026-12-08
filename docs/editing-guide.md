@@ -24,6 +24,8 @@ The site comes with sections that already look right, so you only have to replac
 
 To add another person, publication or programme line, select an existing one and use **Duplicate** from the ⋮ menu in the small toolbar above it.
 
+On the Team page each person is one row, in the order they appear in the editor; drag a person up or down to change the order. Photos are shown small and in black and white (colour on hover), so any portrait works, but a head-and-shoulders photo in portrait format crops best.
+
 ## Move an event to Past events
 
 When an event has taken place, add it to **Pages → Past events** (it sits under *Events* in the menu):
