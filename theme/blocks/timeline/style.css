@@ -63,6 +63,12 @@
   line-height: 1.45;
 }
 
+/* Full width on the front page: the picture uses the whole screen. */
+.aoc-tl.alignfull {
+  padding-inline: clamp(0.75rem, 2.5vw, 3rem);
+  box-sizing: border-box;
+}
+
 /* ---------- Field filter ---------- */
 .aoc-tl-fields {
   position: relative;
@@ -72,7 +78,7 @@
   justify-content: center;
   gap: 0.25rem;
   margin: 0 auto 0.5rem;
-  font: 400 0.8125rem/1 var(--aoc-ui-font);
+  font: 400 clamp(0.875rem, 1.1vw, 1.0625rem)/1 var(--aoc-ui-font);
 }
 .aoc-tl-field {
   appearance: none;
@@ -94,9 +100,9 @@
 }
 .aoc-tl-swatch {
   display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-right: 0.4rem;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.45em;
   border-radius: 50%;
   background: var(--aoc-field);
 }
@@ -184,11 +190,11 @@
 .aoc-tl-caption {
   position: relative;
   z-index: 1;
-  max-width: 36rem;
+  max-width: 56rem;
   min-height: 1.4em;
   margin: 0.75rem auto 1rem;
   text-align: center;
-  font: 400 0.8125rem/1.5 var(--aoc-ui-font);
+  font: 400 clamp(0.875rem, 1.1vw, 1.0625rem)/1.5 var(--aoc-ui-font);
   color: var(--aoc-soft);
 }
 .aoc-tl-views {
@@ -202,7 +208,7 @@
   gap: 2px;
   background: #f2f2f2;
   border-radius: 3px;
-  font: 400 0.8125rem/1 var(--aoc-ui-font);
+  font: 400 clamp(0.875rem, 1.1vw, 1.0625rem)/1 var(--aoc-ui-font);
 }
 .aoc-tl-views button {
   appearance: none;

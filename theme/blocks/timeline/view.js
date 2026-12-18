@@ -308,7 +308,7 @@
       var dpr = Math.min(2, window.devicePixelRatio || 1);
       W = stage.clientWidth; H = stage.clientHeight + 2 * BLEED;
       // Dots grow with the picture, so a wide screen isn't a sea of specks.
-      var grow = Math.max(1, Math.min(1.5, W / 950));
+      var grow = Math.max(1, Math.min(1.9, W / 900));
       people.forEach(function (p) { p.r = p.r0 * grow; });
       canvas.width = W * dpr; canvas.height = H * dpr;
       canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
@@ -409,7 +409,7 @@
       ctx.save();
       ctx.globalAlpha = reduceMotion ? 1 : g;
       ctx.strokeStyle = 'rgba(0,0,0,.1)'; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1;
-      ctx.font = (W < 640 ? 12 : 14) + 'px ' + ui;
+      ctx.font = (W < 640 ? 12 : W > 1500 ? 16 : 14) + 'px ' + ui;
       if (!is3D()) {
         ctx.textAlign = 'center';
         for (var yr = first; yr <= end; yr += 50) {
