@@ -5,21 +5,30 @@
   "title": "Creators timeline",
   "category": "widgets",
   "icon": "chart-line",
-  "description": "The interactive timeline of creators. People, fields and eras are edited under Creators in the dashboard.",
-  "keywords": ["timeline", "creators", "age of creativity"],
+  "description": "The interactive picture of creators on the front page: a turning cloud, the fields over time, and age at best-known work. People and fields are edited under Creators in the dashboard.",
+  "keywords": [
+    "timeline",
+    "creators",
+    "age of creativity"
+  ],
   "textdomain": "aoc",
   "attributes": {
-    "kicker": { "type": "string", "default": "A research project" },
-    "showTitle": { "type": "boolean", "default": true },
-    "hint": {
+    "kicker": {
       "type": "string",
-      "default": "Point at a line to see who it is; select it for details."
+      "default": "A research project"
+    },
+    "showTitle": {
+      "type": "boolean",
+      "default": true
     }
   },
   "supports": {
     "html": false,
     "multiple": false,
-    "align": ["wide", "full"]
+    "align": [
+      "wide",
+      "full"
+    ]
   },
   "editorScript": "file:./editor.js",
   "style": "file:./style.css",

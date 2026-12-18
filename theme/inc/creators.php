@@ -73,6 +73,18 @@ add_action('init', function () {
             'auth_callback' => fn() => current_user_can('edit_posts'),
         ]);
     }
+    register_post_meta(AOC_CREATOR, 'aoc_key_year', [
+        'type'          => 'integer',
+        'single'        => true,
+        'show_in_rest'  => true,
+        'auth_callback' => fn() => current_user_can('edit_posts'),
+    ]);
+    register_post_meta(AOC_CREATOR, 'aoc_key_work', [
+        'type'          => 'string',
+        'single'        => true,
+        'show_in_rest'  => true,
+        'auth_callback' => fn() => current_user_can('edit_posts'),
+    ]);
     register_post_meta(AOC_CREATOR, 'aoc_connections', [
         'type'          => 'array',
         'single'        => true,
@@ -154,8 +166,20 @@ function aoc_creator_details_box($post) {
       <div>
         <label for="excerpt"><?php esc_html_e('Short description', 'aoc'); ?></label>
         <textarea id="excerpt" name="excerpt" maxlength="300"><?php echo esc_textarea($post->post_excerpt); ?></textarea>
-        <p class="hint"><?php esc_html_e('One or two sentences. Shown when a visitor points at this person on the timeline.', 'aoc'); ?></p>
+        <p class="hint"><?php esc_html_e('One or two sentences. Shown when a visitor clicks this person on the front page.', 'aoc'); ?></p>
       </div>
+
+      <div class="row">
+        <div style="flex:1;min-width:16rem">
+          <label for="aoc_key_work"><?php esc_html_e('Best-known work', 'aoc'); ?></label>
+          <input type="text" id="aoc_key_work" name="aoc_key_work" value="<?php echo esc_attr(get_post_meta($post->ID, 'aoc_key_work', true)); ?>" style="width:100%" placeholder="<?php esc_attr_e('e.g. Don Giovanni', 'aoc'); ?>">
+        </div>
+        <div>
+          <label for="aoc_key_year"><?php esc_html_e('Year of that work', 'aoc'); ?></label>
+          <input type="number" id="aoc_key_year" name="aoc_key_year" value="<?php echo esc_attr(get_post_meta($post->ID, 'aoc_key_year', true)); ?>" min="0" max="2100">
+        </div>
+      </div>
+      <p class="hint" style="margin-top:-.6rem"><?php esc_html_e('Used for the “Age at best-known work” view: the person is placed at the age they made this work. Leave both empty to leave them out of that view.', 'aoc'); ?></p>
     </div>
     <?php
 }
@@ -210,6 +234,19 @@ add_action('save_post_' . AOC_CREATOR, function ($post_id) {
         } else {
             update_post_meta($post_id, $key, (int) $raw);
         }
+    }
+
+    $key_year = isset($_POST['aoc_key_year']) ? trim(wp_unslash($_POST['aoc_key_year'])) : '';
+    if ($key_year === '') {
+        delete_post_meta($post_id, 'aoc_key_year');
+    } else {
+        update_post_meta($post_id, 'aoc_key_year', (int) $key_year);
+    }
+    $key_work = isset($_POST['aoc_key_work']) ? sanitize_text_field(wp_unslash($_POST['aoc_key_work'])) : '';
+    if ($key_work === '') {
+        delete_post_meta($post_id, 'aoc_key_work');
+    } else {
+        update_post_meta($post_id, 'aoc_key_work', $key_work);
     }
 
     $field = isset($_POST['aoc_field']) ? (int) $_POST['aoc_field'] : 0;
@@ -449,6 +486,7 @@ function aoc_timeline_data() {
         }
         $terms = wp_get_object_terms($p->ID, AOC_FIELD, ['fields' => 'slugs']);
         $died  = get_post_meta($p->ID, 'aoc_died', true);
+        $key_year = get_post_meta($p->ID, 'aoc_key_year', true);
         $people[] = [
             'id'          => $p->ID,
             'name'        => html_entity_decode(get_the_title($p), ENT_QUOTES),
@@ -457,6 +495,8 @@ function aoc_timeline_data() {
             'field'       => $terms && !is_wp_error($terms) ? $terms[0] : '',
             'description' => $p->post_excerpt,
             'connections' => array_values(array_map('intval', (array) get_post_meta($p->ID, 'aoc_connections', true))),
+            'key_year'    => $key_year === '' ? null : (int) $key_year,
+            'key_work'    => (string) get_post_meta($p->ID, 'aoc_key_work', true),
         ];
     }
     usort($people, fn($a, $b) => $a['born'] <=> $b['born']);
