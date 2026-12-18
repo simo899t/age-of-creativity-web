@@ -104,7 +104,7 @@
 /* ---------- Stage: the canvas, the card, the plain list ---------- */
 .aoc-tl-stage {
   position: relative;
-  height: clamp(28rem, 70vh, 46rem);
+  height: clamp(30rem, 74vh, 52rem);
 }
 .aoc-tl-canvas {
   position: absolute;

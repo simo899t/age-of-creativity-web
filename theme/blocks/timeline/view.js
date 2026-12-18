@@ -85,7 +85,7 @@
         i: i, id: p.id, name: p.name, short: shortName(p.name), born: p.born, died: died, diedLabel: p.died,
         field: p.field, description: p.description || '', connections: p.connections || [],
         keyYear: p.key_year, keyWork: p.key_work || '',
-        r: 4 + Math.max(0, died - p.born) / 9, specks: specks,
+        r0: 4 + Math.max(0, died - p.born) / 9, r: 0, specks: specks,
         x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, tx: 0, ty: 0, tz: 0, ta: 1, al: 1, ox: 0, oy: 0, delay: 0
       };
     });
@@ -161,7 +161,7 @@
           sel.forEach(function (p) { cx += pos[p.i][0]; cy += pos[p.i][1]; cz += pos[p.i][2]; });
           cx /= sel.length; cy /= sel.length; cz /= sel.length;
           pos.forEach(function (q) { q[0] -= cx; q[1] -= cy; q[2] -= cz; });
-          var halfW = Math.min(a.w * (W < 640 ? 0.48 : 0.42), a.h * 1.1, 560), halfH = a.h / 2 + BLEED - 8;
+          var halfW = Math.min(a.w * (W < 640 ? 0.48 : 0.46), a.h * 1.5), halfH = a.h / 2 + BLEED - 4;
           // Try the cloud at every turn and tilt it can take, and shrink or
           // grow it until the widest projected spread just fits.
           function reach(s) {
@@ -174,7 +174,7 @@
                   var q = pos[p.i], x = q[0] * s, y = q[1] * s, z = q[2] * s;
                   var x1 = x * cr + z * sr, z1 = -x * sr + z * cr;
                   var y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
-                  var k = 1100 / (1100 + z2), e = p.r * 1.6;
+                  var k = 1100 / (1100 + z2), e = p.r * 1.2;
                   mx = Math.max(mx, (Math.abs(x1) + e) * k);
                   my = Math.max(my, (Math.abs(y2) + e) * k);
                 });
@@ -304,7 +304,10 @@
     /* ---------- size ---------- */
     function resize() {
       var dpr = Math.min(2, window.devicePixelRatio || 1);
-      W = canvas.clientWidth; H = canvas.clientHeight;
+      W = stage.clientWidth; H = stage.clientHeight + 2 * BLEED;
+      // Dots grow with the picture, so a wide screen isn't a sea of specks.
+      var grow = Math.max(1, Math.min(1.5, W / 950));
+      people.forEach(function (p) { p.r = p.r0 * grow; });
       canvas.width = W * dpr; canvas.height = H * dpr;
       canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
