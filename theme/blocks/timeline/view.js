@@ -71,8 +71,10 @@
     var fieldColor = {};
     var fieldName = {};
     fields.forEach(function (f, i) { fieldIndex[f.slug] = i; fieldColor[f.slug] = f.color; fieldName[f.slug] = f.name; });
-    var start = data.start || 1400;
-    var end = data.end || 1950;
+    // The time axis hugs the people actually shown, with a little air.
+    var borns = (data.people || []).map(function (p) { return p.born; }).filter(function (b) { return b; });
+    var start = borns.length ? Math.floor((Math.min.apply(null, borns) - 6) / 10) * 10 : (data.start || 1400);
+    var end = borns.length ? Math.ceil((Math.max.apply(null, borns) + 12) / 10) * 10 : (data.end || 1950);
 
     var people = (data.people || []).filter(function (p) { return p.field in fieldIndex; }).map(function (p, i) {
       var died = p.died || Math.min(end, new Date().getFullYear());
@@ -106,8 +108,8 @@
     });
     var hasAge = function (p) { return p.keyYear && p.keyYear >= p.born; };
     var ages = people.filter(hasAge).map(function (p) { return p.keyYear - p.born; });
-    var ageMin = ages.length ? Math.max(0, Math.floor((Math.min.apply(null, ages) - 3) / 10) * 10) : 20;
-    var ageMax = ages.length ? Math.ceil((Math.max.apply(null, ages) + 3) / 10) * 10 : 70;
+    var ageMin = ages.length ? Math.max(0, Math.floor((Math.min.apply(null, ages) - 2) / 5) * 5) : 20;
+    var ageMax = ages.length ? Math.ceil((Math.max.apply(null, ages) + 2) / 5) * 5 : 70;
     var first = Math.ceil(start / 50) * 50;
 
     var W = 0, H = 0;
@@ -117,7 +119,7 @@
 
     function area() {
       var narrow = W < 640;
-      var left = narrow ? 44 : 110, right = narrow ? 14 : 70, top = 24 + BLEED, bottom = 36 + BLEED;
+      var left = narrow ? 44 : (view === 'fields' ? 104 : 66), right = narrow ? 14 : 24, top = 16 + BLEED, bottom = 34 + BLEED;
       return { x0: left, x1: W - right, y0: top, y1: H - bottom, cx: (left + W - right) / 2, cy: (top + H - bottom) / 2, w: W - left - right, h: H - top - bottom };
     }
     function xYear(a, y) { return a.x0 + (y - start) / (end - start) * a.w; }
@@ -407,20 +409,20 @@
       ctx.save();
       ctx.globalAlpha = reduceMotion ? 1 : g;
       ctx.strokeStyle = 'rgba(0,0,0,.1)'; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1;
-      ctx.font = '11px ' + ui;
+      ctx.font = (W < 640 ? 12 : 14) + 'px ' + ui;
       if (!is3D()) {
         ctx.textAlign = 'center';
         for (var yr = first; yr <= end; yr += 50) {
           var x = xYear(a, yr);
           if (W < 640 && yr % 100) continue;
           ctx.beginPath(); ctx.moveTo(x, a.y0); ctx.lineTo(x, a.y1); ctx.stroke();
-          ctx.fillText(yr, x, a.y1 + 20);
+          ctx.fillText(yr, x, a.y1 + 24);
         }
         ctx.textAlign = 'left';
       }
       if (view === 'age') {
         ctx.textAlign = 'right';
-        for (var ag = ageMin; ag <= ageMax; ag += 10) ctx.fillText(format(T.years || '%d', ag), a.x0 - 10, yAge(a, ag) + 4);
+        for (var ag = Math.ceil(ageMin / 10) * 10; ag <= ageMax; ag += 10) ctx.fillText(format(T.years || '%d', ag), a.x0 - 10, yAge(a, ag) + 5);
         ctx.textAlign = 'left';
         if (only) {
           var list = people.filter(function (p) { return p.field === only && hasAge(p); }).map(function (p) { return p.keyYear - p.born; }).sort(function (x, y) { return x - y; });
