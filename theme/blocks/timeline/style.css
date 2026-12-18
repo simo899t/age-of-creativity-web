@@ -65,6 +65,8 @@
 
 /* ---------- Field filter ---------- */
 .aoc-tl-fields {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -102,13 +104,15 @@
 /* ---------- Stage: the canvas, the card, the plain list ---------- */
 .aoc-tl-stage {
   position: relative;
-  height: clamp(26rem, 62vh, 44rem);
+  height: clamp(28rem, 70vh, 46rem);
 }
 .aoc-tl-canvas {
   position: absolute;
-  inset: 0;
+  /* Reaches into the white space above and below (BLEED in view.js), so
+     the turning cloud is never cut off at the edge of its box. */
+  inset: -56px 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% + 112px);
   display: block;
   /* Let the page scroll on touch screens; mouse drag turns the cloud. */
   touch-action: pan-y;
@@ -178,6 +182,8 @@
 
 /* ---------- Caption and view tabs ---------- */
 .aoc-tl-caption {
+  position: relative;
+  z-index: 1;
   max-width: 36rem;
   min-height: 1.4em;
   margin: 0.75rem auto 1rem;
@@ -186,6 +192,8 @@
   color: var(--aoc-soft);
 }
 .aoc-tl-views {
+  position: relative;
+  z-index: 1;
   display: flex;
   width: max-content;
   max-width: 100%;

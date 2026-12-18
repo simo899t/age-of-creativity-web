@@ -26,6 +26,10 @@
     });
   }
 
+  var TILT_MIN = 0.12, TILT = 0.45; // how far the cloud can be tipped (0 = side on)
+  // The canvas reaches this far above and below its box, so a turning
+  // cloud can drift into the white space instead of being cut off.
+  var BLEED = 56;
   // Stable pseudo-random number in [0, 1) for a person and a purpose.
   function rnd(i, k) {
     var x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
@@ -113,7 +117,7 @@
 
     function area() {
       var narrow = W < 640;
-      var left = narrow ? 44 : 110, right = narrow ? 14 : 70, top = 24, bottom = 36;
+      var left = narrow ? 44 : 110, right = narrow ? 14 : 70, top = 24 + BLEED, bottom = 36 + BLEED;
       return { x0: left, x1: W - right, y0: top, y1: H - bottom, cx: (left + W - right) / 2, cy: (top + H - bottom) / 2, w: W - left - right, h: H - top - bottom };
     }
     function xYear(a, y) { return a.x0 + (y - start) / (end - start) * a.w; }
@@ -125,26 +129,67 @@
         var a = area();
         var R = Math.min(a.w * 0.9, a.h * 1.7) * 0.5;
         var corners = [[1, 1, 1], [-1, -1, 1], [-1, 1, -1], [1, -1, -1]];
+        // Clamped gaussian, so a stray dot can't stretch the whole cloud.
+        function g(i, k) { return Math.max(-2, Math.min(2, gauss(i, k))); }
         var pos = people.map(function (p) {
           var mine = only === p.field;
           var c = mine ? [0, 0, 0] : corners[fieldIndex[p.field] % 4].map(function (v) { return v * R * 0.33; });
           var sd = R * (mine ? 0.42 : 0.24);
-          return [c[0] * 1.3 + gauss(p.i, 11) * sd * 1.3, c[1] * 0.7 + gauss(p.i, 13) * sd * 0.55, c[2] + gauss(p.i, 15) * sd];
+          return [c[0] * 1.3 + g(p.i, 11) * sd * 1.3, c[1] * 0.7 + g(p.i, 13) * sd * 0.55, c[2] + g(p.i, 15) * sd];
         });
         var sel = people.filter(function (p) { return !only || p.field === only; });
-        for (var it = 0; it < 60; it++) {
-          for (var i = 0; i < sel.length; i++) for (var j = i + 1; j < sel.length; j++) {
-            var A = pos[sel[i].i], B = pos[sel[j].i];
-            var dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2];
-            var L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
-            var m = (sel[i].r + sel[j].r) * 1.9 + 8;
-            if (L < m) {
-              var k = (m - L) / L * 0.5;
-              A[0] -= dx * k; A[1] -= dy * k; A[2] -= dz * k;
-              B[0] += dx * k; B[1] += dy * k; B[2] += dz * k;
+        function spread(n) {
+          for (var it = 0; it < n; it++) {
+            for (var i = 0; i < sel.length; i++) for (var j = i + 1; j < sel.length; j++) {
+              var A = pos[sel[i].i], B = pos[sel[j].i];
+              var dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2];
+              var L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+              var m = (sel[i].r + sel[j].r) * 1.9 + 8;
+              if (L < m) {
+                var k = (m - L) / L * 0.5;
+                A[0] -= dx * k; A[1] -= dy * k; A[2] -= dz * k;
+                B[0] += dx * k; B[1] += dy * k; B[2] += dz * k;
+              }
             }
           }
         }
+        // Scale the cloud so it fills the stage but never leaves it, at any
+        // angle: sideways it can reach its widest x/z radius, up and down
+        // as far as the tilt allows, both enlarged by perspective.
+        function fit() {
+          var cx = 0, cy = 0, cz = 0;
+          sel.forEach(function (p) { cx += pos[p.i][0]; cy += pos[p.i][1]; cz += pos[p.i][2]; });
+          cx /= sel.length; cy /= sel.length; cz /= sel.length;
+          pos.forEach(function (q) { q[0] -= cx; q[1] -= cy; q[2] -= cz; });
+          var halfW = Math.min(a.w * (W < 640 ? 0.48 : 0.42), a.h * 1.1, 560), halfH = a.h / 2 + BLEED - 8;
+          // Try the cloud at every turn and tilt it can take, and shrink or
+          // grow it until the widest projected spread just fits.
+          function reach(s) {
+            var mx = 0, my = 0;
+            for (var r = 0; r < TAU; r += TAU / 16) {
+              var cr = Math.cos(r), sr = Math.sin(r);
+              for (var t = TILT_MIN; t <= TILT + 1e-6; t += (TILT - TILT_MIN) / 4) {
+                var ct = Math.cos(t), st = Math.sin(t);
+                sel.forEach(function (p) {
+                  var q = pos[p.i], x = q[0] * s, y = q[1] * s, z = q[2] * s;
+                  var x1 = x * cr + z * sr, z1 = -x * sr + z * cr;
+                  var y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
+                  var k = 1100 / (1100 + z2), e = p.r * 1.6;
+                  mx = Math.max(mx, (Math.abs(x1) + e) * k);
+                  my = Math.max(my, (Math.abs(y2) + e) * k);
+                });
+              }
+            }
+            return Math.max(mx / halfW, my / halfH);
+          }
+          var lo = 0.05, hi = 6;
+          for (var n = 0; n < 18; n++) { var mid = (lo + hi) / 2; if (reach(mid) > 1) hi = mid; else lo = mid; }
+          pos.forEach(function (q) { q[0] *= lo; q[1] *= lo; q[2] *= lo; });
+        }
+        spread(60);
+        fit();
+        spread(20);
+        fit();
         return pos;
       },
       fields: function () {
@@ -238,7 +283,7 @@
       mouse.x = e.offsetX; mouse.y = e.offsetY;
       if (drag) {
         rot = drag.r - (e.clientX - drag.x) * 0.008;
-        tilt = Math.max(-0.9, Math.min(0.9, drag.t - (e.clientY - drag.y) * 0.006));
+        tilt = Math.max(TILT_MIN, Math.min(TILT, drag.t - (e.clientY - drag.y) * 0.006));
       }
     });
     canvas.addEventListener('pointerleave', function () { mouse.x = mouse.y = -1e4; });
@@ -259,7 +304,7 @@
     /* ---------- size ---------- */
     function resize() {
       var dpr = Math.min(2, window.devicePixelRatio || 1);
-      W = stage.clientWidth; H = stage.clientHeight;
+      W = canvas.clientWidth; H = canvas.clientHeight;
       canvas.width = W * dpr; canvas.height = H * dpr;
       canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -454,7 +499,7 @@
           if (left < 8) left = sel.dx + rr2;
           if (left + cw > W - 8) left = Math.max(8, sel.dx - rr2 - cw);
           card.style.left = left + 'px';
-          card.style.top = Math.max(8, Math.min(H - ch - 8, sel.dy - 30)) + 'px';
+          card.style.top = Math.max(8, Math.min(H - 2 * BLEED - ch - 8, sel.dy - BLEED - 30)) + 'px';
         }
       }
       requestAnimationFrame(frame);
