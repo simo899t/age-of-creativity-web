@@ -129,6 +129,18 @@ function aoc_install_creators() {
 
     $existing = get_posts(['post_type' => AOC_CREATOR, 'post_status' => 'any', 'posts_per_page' => 1, 'fields' => 'ids']);
     if ($existing) {
+        // Sites set up before the best-known work existed: fill it in for the
+        // starter people that still have none. Nothing typed in is overwritten.
+        foreach ($data['creators'] as $c) {
+            if (empty($c['key_year'])) {
+                continue;
+            }
+            $found = get_posts(['post_type' => AOC_CREATOR, 'post_status' => 'any', 'name' => $c['slug'], 'posts_per_page' => 1, 'fields' => 'ids']);
+            if ($found && get_post_meta($found[0], 'aoc_key_year', true) === '' && get_post_meta($found[0], 'aoc_key_work', true) === '') {
+                update_post_meta($found[0], 'aoc_key_year', (int) $c['key_year']);
+                update_post_meta($found[0], 'aoc_key_work', $c['key_work']);
+            }
+        }
         return;
     }
 
@@ -150,6 +162,10 @@ function aoc_install_creators() {
         }
         if (isset($field_ids[$c['field']])) {
             wp_set_object_terms($id, [$field_ids[$c['field']]], AOC_FIELD);
+        }
+        if (!empty($c['key_year'])) {
+            update_post_meta($id, 'aoc_key_year', (int) $c['key_year']);
+            update_post_meta($id, 'aoc_key_work', $c['key_work']);
         }
         $ids[$c['slug']] = $id;
     }

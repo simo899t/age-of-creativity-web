@@ -166,7 +166,9 @@
       "connections": [
         "palestrina",
         "byrd"
-      ]
+      ],
+      "key_year": 1515,
+      "key_work": "Missa Pange lingua"
     },
     {
       "slug": "palestrina",
@@ -179,7 +181,9 @@
         "josquin",
         "byrd",
         "bach"
-      ]
+      ],
+      "key_year": 1562,
+      "key_work": "Missa Papae Marcelli"
     },
     {
       "slug": "byrd",
@@ -191,7 +195,9 @@
       "connections": [
         "palestrina",
         "monteverdi"
-      ]
+      ],
+      "key_year": 1592,
+      "key_work": "Mass for Four Voices"
     },
     {
       "slug": "monteverdi",
@@ -203,7 +209,9 @@
       "connections": [
         "byrd",
         "schutz"
-      ]
+      ],
+      "key_year": 1607,
+      "key_work": "L'Orfeo"
     },
     {
       "slug": "schutz",
@@ -215,7 +223,9 @@
       "connections": [
         "monteverdi",
         "bach"
-      ]
+      ],
+      "key_year": 1636,
+      "key_work": "Musikalische Exequien"
     },
     {
       "slug": "bach",
@@ -229,7 +239,9 @@
         "schutz",
         "handel",
         "mozart"
-      ]
+      ],
+      "key_year": 1727,
+      "key_work": "St Matthew Passion"
     },
     {
       "slug": "handel",
@@ -241,7 +253,9 @@
       "connections": [
         "bach",
         "haydn"
-      ]
+      ],
+      "key_year": 1741,
+      "key_work": "Messiah"
     },
     {
       "slug": "haydn",
@@ -254,7 +268,9 @@
         "handel",
         "mozart",
         "beethoven"
-      ]
+      ],
+      "key_year": 1798,
+      "key_work": "The Creation"
     },
     {
       "slug": "mozart",
@@ -267,7 +283,9 @@
         "bach",
         "haydn",
         "beethoven"
-      ]
+      ],
+      "key_year": 1787,
+      "key_work": "Don Giovanni"
     },
     {
       "slug": "beethoven",
@@ -281,7 +299,9 @@
         "mozart",
         "schubert",
         "wagner"
-      ]
+      ],
+      "key_year": 1824,
+      "key_work": "Ninth Symphony"
     },
     {
       "slug": "schubert",
@@ -294,7 +314,9 @@
         "beethoven",
         "chopin",
         "brahms"
-      ]
+      ],
+      "key_year": 1827,
+      "key_work": "Winterreise"
     },
     {
       "slug": "chopin",
@@ -306,7 +328,9 @@
       "connections": [
         "schubert",
         "wagner"
-      ]
+      ],
+      "key_year": 1839,
+      "key_work": "Préludes"
     },
     {
       "slug": "wagner",
@@ -319,7 +343,9 @@
         "beethoven",
         "chopin",
         "debussy"
-      ]
+      ],
+      "key_year": 1876,
+      "key_work": "The Ring"
     },
     {
       "slug": "brahms",
@@ -332,7 +358,9 @@
         "schubert",
         "beethoven",
         "debussy"
-      ]
+      ],
+      "key_year": 1868,
+      "key_work": "German Requiem"
     },
     {
       "slug": "debussy",
@@ -345,7 +373,9 @@
         "wagner",
         "brahms",
         "stravinsky"
-      ]
+      ],
+      "key_year": 1894,
+      "key_work": "Prélude à l'après-midi"
     },
     {
       "slug": "stravinsky",
@@ -356,7 +386,9 @@
       "description": "Constantly reinvented himself, turning to serialism in his 70s.",
       "connections": [
         "debussy"
-      ]
+      ],
+      "key_year": 1913,
+      "key_work": "The Rite of Spring"
     },
     {
       "slug": "davinci",
@@ -368,7 +400,9 @@
       "connections": [
         "michelangelo",
         "raphael"
-      ]
+      ],
+      "key_year": 1503,
+      "key_work": "Mona Lisa"
     },
     {
       "slug": "michelangelo",
@@ -381,7 +415,9 @@
         "davinci",
         "raphael",
         "titian"
-      ]
+      ],
+      "key_year": 1512,
+      "key_work": "Sistine ceiling"
     },
     {
       "slug": "raphael",
@@ -393,7 +429,9 @@
       "connections": [
         "davinci",
         "michelangelo"
-      ]
+      ],
+      "key_year": 1511,
+      "key_work": "School of Athens"
     },
     {
       "slug": "titian",
@@ -405,7 +443,9 @@
       "connections": [
         "michelangelo",
         "rubens"
-      ]
+      ],
+      "key_year": 1518,
+      "key_work": "Assumption"
     },
     {
       "slug": "caravaggio",
@@ -417,7 +457,9 @@
       "connections": [
         "rubens",
         "gentileschi"
-      ]
+      ],
+      "key_year": 1600,
+      "key_work": "Calling of St Matthew"
     },
     {
       "slug": "rubens",
@@ -430,7 +472,9 @@
         "titian",
         "caravaggio",
         "velazquez"
-      ]
+      ],
+      "key_year": 1612,
+      "key_work": "Descent from the Cross"
     },
     {
       "slug": "gentileschi",
@@ -441,7 +485,9 @@
       "description": "First woman to become a member of the Accademia di Arte del Disegno.",
       "connections": [
         "caravaggio"
-      ]
+      ],
+      "key_year": 1620,
+      "key_work": "Judith Slaying Holofernes"
     },
     {
       "slug": "velazquez",
@@ -453,7 +499,9 @@
       "connections": [
         "rubens",
         "goya"
-      ]
+      ],
+      "key_year": 1656,
+      "key_work": "Las Meninas"
     },
     {
       "slug": "rembrandt",
@@ -464,7 +512,9 @@
       "description": "Deeply introspective, unsparing late self-portraits painted while bankrupt.",
       "connections": [
         "goya"
-      ]
+      ],
+      "key_year": 1642,
+      "key_work": "The Night Watch"
     },
     {
       "slug": "goya",
@@ -477,7 +527,9 @@
         "velazquez",
         "rembrandt",
         "turner"
-      ]
+      ],
+      "key_year": 1814,
+      "key_work": "The Third of May"
     },
     {
       "slug": "turner",
@@ -489,7 +541,9 @@
       "connections": [
         "goya",
         "monet"
-      ]
+      ],
+      "key_year": 1839,
+      "key_work": "The Fighting Temeraire"
     },
     {
       "slug": "cezanne",
@@ -501,7 +555,9 @@
       "connections": [
         "monet",
         "picasso"
-      ]
+      ],
+      "key_year": 1904,
+      "key_work": "Mont Sainte-Victoire"
     },
     {
       "slug": "monet",
@@ -514,7 +570,9 @@
         "turner",
         "cezanne",
         "vangogh"
-      ]
+      ],
+      "key_year": 1872,
+      "key_work": "Impression, Sunrise"
     },
     {
       "slug": "vangogh",
@@ -526,7 +584,9 @@
       "connections": [
         "monet",
         "picasso"
-      ]
+      ],
+      "key_year": 1889,
+      "key_work": "The Starry Night"
     },
     {
       "slug": "picasso",
@@ -538,7 +598,9 @@
       "connections": [
         "cezanne",
         "vangogh"
-      ]
+      ],
+      "key_year": 1907,
+      "key_work": "Les Demoiselles d'Avignon"
     },
     {
       "slug": "shakespeare",
@@ -550,7 +612,9 @@
       "connections": [
         "cervantes",
         "milton"
-      ]
+      ],
+      "key_year": 1600,
+      "key_work": "Hamlet"
     },
     {
       "slug": "cervantes",
@@ -561,7 +625,9 @@
       "description": "Published Don Quixote in his late 50s after years of slavery and poverty.",
       "connections": [
         "shakespeare"
-      ]
+      ],
+      "key_year": 1605,
+      "key_work": "Don Quixote"
     },
     {
       "slug": "milton",
@@ -573,7 +639,9 @@
       "connections": [
         "shakespeare",
         "swift"
-      ]
+      ],
+      "key_year": 1667,
+      "key_work": "Paradise Lost"
     },
     {
       "slug": "swift",
@@ -585,7 +653,9 @@
       "connections": [
         "milton",
         "goethe"
-      ]
+      ],
+      "key_year": 1726,
+      "key_work": "Gulliver's Travels"
     },
     {
       "slug": "goethe",
@@ -597,7 +667,9 @@
       "connections": [
         "swift",
         "dickens"
-      ]
+      ],
+      "key_year": 1808,
+      "key_work": "Faust I"
     },
     {
       "slug": "austen",
@@ -608,7 +680,9 @@
       "description": "Refined the English novel with brilliant social commentary and realism.",
       "connections": [
         "dickens"
-      ]
+      ],
+      "key_year": 1813,
+      "key_work": "Pride and Prejudice"
     },
     {
       "slug": "dickens",
@@ -621,7 +695,9 @@
         "goethe",
         "austen",
         "dostoevsky"
-      ]
+      ],
+      "key_year": 1850,
+      "key_work": "David Copperfield"
     },
     {
       "slug": "dostoevsky",
@@ -633,7 +709,9 @@
       "connections": [
         "dickens",
         "tolstoy"
-      ]
+      ],
+      "key_year": 1866,
+      "key_work": "Crime and Punishment"
     },
     {
       "slug": "tolstoy",
@@ -645,7 +723,9 @@
       "connections": [
         "dostoevsky",
         "twain"
-      ]
+      ],
+      "key_year": 1869,
+      "key_work": "War and Peace"
     },
     {
       "slug": "twain",
@@ -656,7 +736,9 @@
       "description": "Late writings turned deeply cynical and pessimistic following personal tragedies.",
       "connections": [
         "tolstoy"
-      ]
+      ],
+      "key_year": 1884,
+      "key_work": "Huckleberry Finn"
     },
     {
       "slug": "woolf",
@@ -665,7 +747,9 @@
       "died": 1941,
       "field": "literature",
       "description": "Pioneered stream-of-consciousness narrative, pushing literary boundaries.",
-      "connections": []
+      "connections": [],
+      "key_year": 1925,
+      "key_work": "Mrs Dalloway"
     },
     {
       "slug": "copernicus",
@@ -677,7 +761,9 @@
       "connections": [
         "galileo",
         "kepler"
-      ]
+      ],
+      "key_year": 1543,
+      "key_work": "De revolutionibus"
     },
     {
       "slug": "galileo",
@@ -690,7 +776,9 @@
         "copernicus",
         "kepler",
         "newton"
-      ]
+      ],
+      "key_year": 1610,
+      "key_work": "Sidereus Nuncius"
     },
     {
       "slug": "kepler",
@@ -703,7 +791,9 @@
         "copernicus",
         "galileo",
         "descartes"
-      ]
+      ],
+      "key_year": 1609,
+      "key_work": "Astronomia nova"
     },
     {
       "slug": "descartes",
@@ -716,7 +806,9 @@
         "kepler",
         "newton",
         "leibniz"
-      ]
+      ],
+      "key_year": 1637,
+      "key_work": "Discourse on Method"
     },
     {
       "slug": "newton",
@@ -729,7 +821,9 @@
         "galileo",
         "descartes",
         "leibniz"
-      ]
+      ],
+      "key_year": 1687,
+      "key_work": "Principia"
     },
     {
       "slug": "leibniz",
@@ -741,7 +835,9 @@
       "connections": [
         "descartes",
         "newton"
-      ]
+      ],
+      "key_year": 1684,
+      "key_work": "Calculus"
     },
     {
       "slug": "darwin",
@@ -752,7 +848,9 @@
       "description": "Spent decades meticulously refining evolutionary theory before publishing.",
       "connections": [
         "maxwell"
-      ]
+      ],
+      "key_year": 1859,
+      "key_work": "On the Origin of Species"
     },
     {
       "slug": "maxwell",
@@ -764,7 +862,9 @@
       "connections": [
         "darwin",
         "einstein"
-      ]
+      ],
+      "key_year": 1865,
+      "key_work": "Electromagnetic field"
     },
     {
       "slug": "curie",
@@ -775,7 +875,9 @@
       "description": "Pioneered radioactivity research; the first person to win two Nobel Prizes.",
       "connections": [
         "einstein"
-      ]
+      ],
+      "key_year": 1898,
+      "key_work": "Radium"
     },
     {
       "slug": "einstein",
@@ -787,7 +889,9 @@
       "connections": [
         "maxwell",
         "curie"
-      ]
+      ],
+      "key_year": 1905,
+      "key_work": "Relativity"
     }
   ]
 }

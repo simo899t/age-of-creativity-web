@@ -27,26 +27,21 @@
               value: a.kicker,
               onChange: function (v) { set({ kicker: v }); }
             }),
-            el(c.TextareaControl, {
-              label: __('Reading hint under the timeline', 'aoc'),
-              value: a.hint,
-              onChange: function (v) { set({ hint: v }); }
-            }),
             el('p', { className: 'components-base-control__help' },
               __('The title and research question come from Settings → General (Site Title and Tagline).', 'aoc'))
           )
         ),
         el('div', { className: 'aoc-tl-editor__card' },
           el('svg', { viewBox: '0 0 120 40', width: 120, height: 40, 'aria-hidden': true },
-            el('rect', { x: 4, y: 8, width: 46, height: 4, rx: 2, fill: '#E07E3C' }),
-            el('rect', { x: 30, y: 18, width: 52, height: 4, rx: 2, fill: '#789D4A' }),
-            el('rect', { x: 58, y: 28, width: 40, height: 4, rx: 2, fill: '#D05A57' }),
-            el('rect', { x: 76, y: 8, width: 38, height: 4, rx: 2, fill: '#7A6040' })
+            el('circle', { cx: 22, cy: 14, r: 7, fill: '#E07E3C', fillOpacity: 0.35, stroke: '#E07E3C' }),
+            el('circle', { cx: 46, cy: 26, r: 9, fill: '#789D4A', fillOpacity: 0.35, stroke: '#789D4A' }),
+            el('circle', { cx: 72, cy: 12, r: 6, fill: '#D05A57', fillOpacity: 0.35, stroke: '#D05A57' }),
+            el('circle', { cx: 96, cy: 25, r: 8, fill: '#7A6040', fillOpacity: 0.35, stroke: '#7A6040' })
           ),
           el('strong', null, __('Creators timeline', 'aoc')),
           el('p', null,
-            count === null ? __('The interactive timeline is shown here on the live site.', 'aoc')
-              : wp.i18n.sprintf(__('The interactive timeline of %d creators is shown here on the live site.', 'aoc'), count)),
+            count === null ? __('The interactive picture of creators is shown here on the live site.', 'aoc')
+              : wp.i18n.sprintf(__('The interactive picture of %d creators is shown here on the live site.', 'aoc'), count)),
           el('p', { className: 'aoc-tl-editor__links' },
             el('a', { href: admin + 'edit.php?post_type=aoc_creator', target: '_blank' }, __('Edit creators', 'aoc')),
             ' · ',

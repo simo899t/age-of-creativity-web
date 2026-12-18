@@ -63,624 +63,169 @@
   line-height: 1.45;
 }
 
-/* ---------- Toolbar ---------- */
-.aoc-tl-toolbar {
-  position: relative;
-  z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  padding-bottom: 0.9rem;
-  border-bottom: 1px solid var(--aoc-line);
-  font-family: var(--aoc-ui-font);
-}
+/* ---------- Field filter ---------- */
 .aoc-tl-fields {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.15rem 1.1rem;
+  justify-content: center;
+  gap: 0.25rem;
+  margin: 0 auto 0.5rem;
+  font: 400 0.8125rem/1 var(--aoc-ui-font);
 }
 .aoc-tl-field {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.35rem 0;
-  border: 0;
-  border-bottom: 1.5px solid transparent;
+  appearance: none;
   background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.5rem 0.8rem;
   color: var(--aoc-soft);
-  font: 500 0.875rem/1.2 var(--aoc-ui-font);
+  font: inherit;
   cursor: pointer;
-  transition: color 0.2s, border-color 0.2s;
+  transition: border-color 0.3s var(--ease), color 0.3s var(--ease);
 }
 .aoc-tl-field:hover {
   color: var(--aoc-ink);
 }
 .aoc-tl-field[aria-pressed="true"] {
+  border-color: var(--aoc-ink);
   color: var(--aoc-ink);
-  border-bottom-color: var(--aoc-field, var(--aoc-ink));
 }
 .aoc-tl-swatch {
-  width: 0.55rem;
-  height: 0.55rem;
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.4rem;
   border-radius: 50%;
   background: var(--aoc-field);
 }
-.aoc-tl-count {
-  font-size: 0.72rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--aoc-soft);
-  opacity: 0.75;
-}
-.aoc-tl-search {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: min(100%, 16rem);
-  padding: 0.35rem 0;
-  border-bottom: 1px solid transparent;
-  color: var(--aoc-soft);
-  transition: border-color 0.2s;
-}
-.aoc-tl-search:focus-within {
-  border-bottom-color: var(--aoc-ink);
-}
-.aoc-tl-search input {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--aoc-ink);
-  font: 400 0.875rem/1.2 var(--aoc-ui-font);
-}
-.aoc-tl-search input::placeholder {
-  color: var(--aoc-soft);
-  opacity: 0.8;
-}
-.aoc-tl.has-no-match .aoc-tl-search {
-  border-bottom-color: var(--wp--preset--color--accent, #d05a57);
-}
 
-/* ---------- Hover read-out (replaces a floating tooltip) ---------- */
-.aoc-tl-readout {
-  position: relative;
-  z-index: 5;
-  display: flex;
-  align-items: baseline;
-  gap: 0.35rem 0.75rem;
-  height: 2.6rem;
-  padding-top: 0.85rem;
-  overflow: hidden;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateY(-3px);
-  transition: opacity 0.18s, transform 0.25s var(--ease);
-  pointer-events: none;
-}
-.aoc-tl-readout.is-on {
-  opacity: 1;
-  transform: none;
-}
-.aoc-tl-readout-dot {
-  align-self: center;
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--c);
-}
-.aoc-tl-readout-name {
-  flex: none;
-  font-family: var(--aoc-display);
-  font-size: 1.2rem;
-  font-weight: 450;
-}
-.aoc-tl-readout-meta {
-  flex: none;
-  font: 500 0.75rem/1 var(--aoc-ui-font);
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--aoc-soft);
-}
-.aoc-tl-readout-desc {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 0.95rem;
-  font-style: italic;
-  color: var(--aoc-soft);
-}
-
-/* ---------- Stage ---------- */
+/* ---------- Stage: the canvas, the card, the plain list ---------- */
 .aoc-tl-stage {
   position: relative;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding-top: 4.5rem; /* room for connection arcs above the top row */
-  margin-top: -4.5rem;
-  scrollbar-width: thin;
+  height: clamp(26rem, 62vh, 44rem);
 }
 .aoc-tl-canvas {
-  position: relative;
-}
-.aoc-tl-fallback {
-  columns: 18rem;
-  margin: 0;
-  padding: 0 0 0 1.2rem;
-  font-size: 0.95rem;
-}
-.aoc-tl-fallback li {
-  break-inside: avoid;
-  margin-bottom: 0.4rem;
-}
-
-.aoc-tl-plot {
-  position: relative;
-  transition: height 0.5s var(--ease);
-}
-/* Century gridlines, very faint */
-.aoc-tl-plot::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--grid-start, 0);
-  right: var(--grid-end, 0);
-  background-image: repeating-linear-gradient(
-    to right,
-    color-mix(in srgb, var(--aoc-line) 70%, transparent) 0 1px,
-    transparent 1px var(--grid-step, 100px)
-  );
-  pointer-events: none;
-}
-
-.aoc-tl-bands {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-}
-.aoc-tl-band {
-  position: absolute;
-  right: 0;
-}
-.aoc-tl-band + .aoc-tl-band::before {
-  /* hairline between fields */
-  content: "";
-  position: absolute;
-  top: -8px;
-  left: -112px;
-  right: 0;
-  border-top: 1px dotted var(--aoc-line);
-}
-.aoc-tl-band-label {
-  position: absolute;
-  top: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  font: 500 0.78rem/1 var(--aoc-ui-font);
-  color: var(--aoc-ink);
-  transition: opacity 0.25s;
-}
-.aoc-tl-band-dot {
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--c);
-}
-.aoc-tl-band-count {
-  font-size: 0.7rem;
-  color: var(--aoc-soft);
-  font-variant-numeric: tabular-nums;
-  opacity: 0.75;
-}
-.aoc-tl.has-active .aoc-tl-band-label {
-  opacity: 0.45;
-}
-
-/* ---------- Connection arcs ---------- */
-.aoc-tl-links {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 3;
-  overflow: visible;
-  pointer-events: none;
-}
-.aoc-tl-arc {
-  fill: none;
-  stroke-width: 1.25;
-  stroke-linecap: round;
-  opacity: 0.75;
-}
-.aoc-tl-node {
-  stroke: var(--aoc-paper);
-  stroke-width: 2;
-}
-
-/* Name tags on connected people (compact view) */
-.aoc-tl-tags {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-}
-.aoc-tl-tag {
-  position: absolute;
-  height: 18px;
-  padding: 0 6px;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--aoc-paper) 88%, transparent);
-  font: 500 11.5px/18px var(--aoc-ui-font);
-  white-space: nowrap;
-  color: var(--aoc-soft);
-  animation: aoc-tl-fade 0.3s var(--ease) both;
-}
-.aoc-tl-tag.is-source {
-  color: var(--aoc-ink);
-  font-weight: 600;
-}
-@keyframes aoc-tl-fade {
-  from { opacity: 0; transform: translateY(3px); }
-}
-
-/* ---------- A life: name above, bar from birth to death ---------- */
-.aoc-tl-life {
-  position: absolute;
-  z-index: 2;
+  width: 100%;
+  height: 100%;
   display: block;
-  height: 30px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--aoc-ink);
-  text-align: left;
-  cursor: pointer;
-  transition:
-    left 0.6s var(--ease),
-    top 0.6s var(--ease),
-    width 0.6s var(--ease),
-    opacity 0.3s ease;
+  /* Let the page scroll on touch screens; mouse drag turns the cloud. */
+  touch-action: pan-y;
 }
-.aoc-tl-life:focus {
-  outline: none;
+/* Without JavaScript the stage is simply the list of people. */
+.aoc-tl:not(.is-ready) .aoc-tl-stage {
+  height: auto;
 }
-.aoc-tl-life:focus-visible .aoc-tl-bar {
-  outline: 2px solid var(--aoc-ink);
-  outline-offset: 3px;
-}
-.aoc-tl-name {
-  position: absolute;
-  left: 0;
-  top: 2px;
-  white-space: nowrap;
-  font: 500 12.5px/16px var(--aoc-ui-font);
-  color: var(--aoc-soft);
-  transition: opacity 0.25s, color 0.25s;
-}
-.aoc-tl-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 22px;
-  height: 3px;
-  margin-top: -1.5px;
-  border-radius: 2px;
-  background: var(--c);
-  opacity: 0.75;
-  transform-origin: left center;
-  transition: opacity 0.25s, height 0.2s, margin 0.2s;
-}
-.aoc-tl-life.is-cut .aoc-tl-bar {
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-}
-.aoc-tl-life:hover .aoc-tl-bar,
-.aoc-tl-life.is-active .aoc-tl-bar,
-.aoc-tl-life.is-selected .aoc-tl-bar,
-.aoc-tl-life.is-linked .aoc-tl-bar,
-.aoc-tl-life.is-match .aoc-tl-bar {
-  opacity: 1;
-}
-.aoc-tl-life.is-active .aoc-tl-bar,
-.aoc-tl-life.is-selected .aoc-tl-bar {
-  height: 5px;
-  margin-top: -2.5px;
-}
-.aoc-tl-life:hover .aoc-tl-name,
-.aoc-tl-life.is-active .aoc-tl-name,
-.aoc-tl-life.is-linked .aoc-tl-name,
-.aoc-tl-life.is-selected .aoc-tl-name {
-  color: var(--aoc-ink);
-}
-.aoc-tl-life.is-selected .aoc-tl-name {
-  font-weight: 650;
-}
-.aoc-tl-life.is-dim {
-  opacity: 0.14;
-}
-.aoc-tl-life.is-out {
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-}
-
-/* Compact view (many people): lines only, names via the read-out and tags. */
-.is-compact .aoc-tl-life {
-  height: 12px;
-}
-.is-compact .aoc-tl-bar {
-  top: 6px;
-}
-.is-compact .aoc-tl-name {
+.aoc-tl:not(.is-ready) .aoc-tl-canvas,
+.aoc-tl:not(.is-ready) .aoc-tl-views,
+.aoc-tl:not(.is-ready) .aoc-tl-fields {
   display: none;
 }
-
-/* ---------- Axis & eras ---------- */
-.aoc-tl-axis {
-  position: relative;
-  height: 2rem;
-  font-family: var(--aoc-ui-font);
+.aoc-tl-fallback {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding-left: 1.2rem;
+  line-height: 1.5;
 }
-.aoc-tl-axis::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: var(--axis-start, 0);
-  right: var(--axis-end, 0);
-  border-top: 1px solid var(--aoc-ink);
+.aoc-tl-fallback li {
+  margin-bottom: 0.5rem;
 }
-.aoc-tl-tick {
+/* Once the picture is drawn, the list stays for screen readers only. */
+.aoc-tl.is-ready .aoc-tl-fallback {
   position: absolute;
-  top: 0;
   width: 1px;
-  height: 4px;
-  background: var(--aoc-soft);
-}
-.aoc-tl-tick.is-major {
-  height: 7px;
-  background: var(--aoc-ink);
-}
-.aoc-tl-tick span {
-  position: absolute;
-  top: 11px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--aoc-soft);
-}
-.aoc-tl-tick.is-major span {
-  color: var(--aoc-ink);
-}
-.aoc-tl-eras {
-  position: relative;
-  height: 1.8rem;
-  font-family: var(--aoc-ui-font);
-}
-.aoc-tl-era {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  padding: 0 0.5rem;
-  border-left: 1px solid var(--aoc-line);
-  box-sizing: border-box;
+  height: 1px;
   overflow: hidden;
-}
-.aoc-tl-era span {
-  display: block;
-  padding-top: 0.3rem;
-  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
   white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--aoc-soft);
-}
-.aoc-tl-eras.is-field .aoc-tl-era {
-  border-left-color: color-mix(in srgb, var(--c) 45%, transparent);
-}
-.aoc-tl-eras.is-field .aoc-tl-era span {
-  color: var(--aoc-ink);
 }
 
-/* ---------- Legend / detail card ---------- */
-.aoc-tl-detail {
-  min-height: 3rem;
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--aoc-line);
-}
-.aoc-tl-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.75rem;
-  font: 400 0.8rem/1.4 var(--aoc-ui-font);
-  color: var(--aoc-soft);
-}
-.aoc-tl-key {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-.aoc-tl-key svg {
-  color: var(--aoc-soft);
-}
-.aoc-tl-key-hint {
-  margin-left: auto;
-}
-.aoc-tl-hint {
-  margin: 0;
-  font: 400 0.8rem/1.5 var(--aoc-ui-font);
-  color: var(--aoc-soft);
-}
-
+/* The short card that opens when a person is clicked. */
 .aoc-tl-card {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr;
-  align-items: start;
-  gap: 0.25rem 3rem;
-  padding: 0.25rem 2.5rem 0.25rem 0;
-  animation: aoc-tl-fade 0.35s var(--ease);
+  position: absolute;
+  z-index: 2;
+  width: min(19rem, calc(100% - 1rem));
+  padding: 0.8rem 1rem 0.9rem;
+  background: rgb(255 255 255 / 0.94);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 18px rgb(0 0 0 / 0.08);
+  pointer-events: none;
 }
-.aoc-tl-card > * {
-  grid-column: 1;
+.aoc-tl-card[hidden] {
+  display: none;
 }
-.aoc-tl-card-links {
-  grid-column: 2;
-  grid-row: 1 / span 3;
-}
-.aoc-tl-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.9rem;
+.aoc-tl-card p {
   margin: 0;
-  font: 500 0.75rem/1.4 var(--aoc-ui-font);
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--aoc-soft);
-}
-.aoc-tl-card-field {
-  color: var(--c);
-  font-weight: 600;
 }
 .aoc-tl-card-name {
-  margin: 0.2rem 0 0.35rem;
   font-family: var(--aoc-display);
-  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
+  font-size: 1.3rem;
+  line-height: 1.15;
+}
+.aoc-tl-card-meta {
+  margin: 0.3rem 0 0.5rem !important;
+  font: 400 0.75rem/1.4 var(--aoc-ui-font);
+  color: var(--aoc-soft);
 }
 .aoc-tl-card-desc {
-  margin: 0;
-  font-size: 1.02rem;
-  line-height: 1.6;
+  font-family: var(--aoc-display);
+  font-size: 0.9rem;
+  font-style: italic;
+  line-height: 1.4;
 }
-.aoc-tl-card-label {
-  display: block;
-  margin-bottom: 0.5rem;
-  font: 500 0.75rem/1 var(--aoc-ui-font);
-  letter-spacing: 0.04em;
+
+/* ---------- Caption and view tabs ---------- */
+.aoc-tl-caption {
+  max-width: 36rem;
+  min-height: 1.4em;
+  margin: 0.75rem auto 1rem;
+  text-align: center;
+  font: 400 0.8125rem/1.5 var(--aoc-ui-font);
   color: var(--aoc-soft);
 }
-.aoc-tl-chips {
-  display: grid;
-  border-top: 1px solid var(--aoc-ink);
-}
-.aoc-tl-chip {
+.aoc-tl-views {
   display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 0.55rem 0;
-  border: 0;
-  border-bottom: 1px solid var(--aoc-line);
-  background: none;
-  color: var(--aoc-ink);
-  font: 500 0.92rem/1.3 var(--aoc-ui-font);
-  white-space: nowrap;
-  text-align: left;
-  cursor: pointer;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 3px;
+  gap: 2px;
+  background: #f2f2f2;
+  border-radius: 3px;
+  font: 400 0.8125rem/1 var(--aoc-ui-font);
 }
-.aoc-tl-chip::before {
-  content: "";
-  flex: none;
-  align-self: center;
-  width: 0.9rem;
-  height: 2px;
-  background: var(--c);
-}
-.aoc-tl-chip::after {
-  content: "→";
-  margin-left: auto;
-  color: var(--aoc-soft);
-  transition: transform 0.25s var(--ease), color 0.2s;
-}
-.aoc-tl-chip:hover::after,
-.aoc-tl-chip:focus-visible::after {
-  transform: translateX(4px);
-  color: var(--aoc-ink);
-}
-.aoc-tl-chip-years {
-  font-size: 0.72rem;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  color: var(--aoc-soft);
-}
-
-.aoc-tl-close {
-  position: absolute;
-  top: -0.2rem;
-  right: 0;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
+.aoc-tl-views button {
+  appearance: none;
   border: 0;
   background: none;
-  color: var(--aoc-soft);
+  padding: 0.55rem 0.85rem;
+  border-radius: 2px;
+  color: #333;
+  font: inherit;
   cursor: pointer;
-  transition: color 0.2s, transform 0.3s var(--ease);
 }
-.aoc-tl-close:hover {
-  color: var(--aoc-ink);
-  transform: rotate(90deg);
+.aoc-tl-views button[aria-selected="true"] {
+  background: var(--aoc-ink);
+  color: var(--aoc-surface);
 }
-@media (max-width: 781px) {
-  .aoc-tl-card {
-    grid-template-columns: 1fr;
-  }
-  .aoc-tl-card-links {
-    grid-column: 1;
-    grid-row: auto;
-    margin-top: 0.9rem;
-  }
-  .aoc-tl-key-hint {
-    margin-left: 0;
-  }
-  .aoc-tl-readout-desc {
-    display: none;
-  }
+.aoc-tl-field:focus-visible,
+.aoc-tl-views button:focus-visible {
+  outline: 2px solid var(--aoc-ink);
+  outline-offset: 2px;
 }
 
-/* ---------- Entrance ---------- */
-.aoc-tl.is-entering .aoc-tl-intro > * {
-  opacity: 0;
-  transform: translateY(14px);
-}
-.aoc-tl.is-entering .aoc-tl-bar {
-  transform: scaleX(0);
-}
-.aoc-tl.is-entering .aoc-tl-name {
-  opacity: 0;
-}
-.aoc-tl.is-entering.is-in .aoc-tl-intro > * {
-  opacity: 1;
-  transform: none;
-  transition: opacity 0.9s ease, transform 0.9s var(--ease);
-}
-.aoc-tl.is-entering.is-in .aoc-tl-intro > :nth-child(2) { transition-delay: 0.08s; }
-.aoc-tl.is-entering.is-in .aoc-tl-intro > :nth-child(3) { transition-delay: 0.2s; }
-.aoc-tl.is-entering.is-in .aoc-tl-bar {
-  transform: none;
-  transition: transform 0.9s var(--ease) calc(0.35s + var(--i, 0) * 14ms);
-}
-.aoc-tl.is-entering.is-in .aoc-tl-name {
-  opacity: 1;
-  transition: opacity 0.6s ease calc(0.6s + var(--i, 0) * 14ms);
+@media (max-width: 640px) {
+  .aoc-tl-stage {
+    height: clamp(22rem, 60vh, 32rem);
+  }
+  .aoc-tl-field {
+    padding: 0.45rem 0.6rem;
+  }
+  .aoc-tl-views button {
+    padding: 0.5rem 0.6rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

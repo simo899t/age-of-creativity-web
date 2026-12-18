@@ -1,566 +1,467 @@
-/* Creators timeline: turns the server-rendered list into an interactive
-   chart. Each creator is a line from birth to death, grouped by field.
-   Point at (or focus) a line to see the person and their connections;
-   select it to pin a card with the details. No dependencies. */
+/* Creators block on the front page.
+ *
+ * Every creator is a soft dot (sized by how long they lived) with a few small
+ * specks around it, and thin threads join people who influenced each other.
+ * The dots glide between three views:
+ *   cloud   a slowly turning 3D cloud, one loose cluster per field (drag to turn)
+ *   fields  one row per field, each person at their birth year
+ *   age     birth year across, age at their best-known work up the side
+ * Hover shows a name, click opens a short card. Dots that overlap under the
+ * pointer slide apart up and down so each one can be picked.
+ *
+ * All data comes from the JSON that render.php prints (Creators in wp-admin).
+ */
 (function () {
-  "use strict";
+  'use strict';
 
-  var SVG_NS = "http://www.w3.org/2000/svg";
-  var MIN_WIDTH = 920;
-  var GUTTER = 128; // room for field names left of the plot
-  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var uid = 0;
+  var TAU = Math.PI * 2;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function h(tag, cls, text) {
-    var el = document.createElement(tag);
-    if (cls) el.className = cls;
-    if (text != null) el.textContent = text;
-    return el;
+  function format(str) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    var i = 0;
+    return String(str).replace(/%(\d+\$)?[sd]/g, function (m, pos) {
+      var v = pos ? args[parseInt(pos, 10) - 1] : args[i++];
+      return v === undefined ? '' : v;
+    });
   }
 
-  function svg(tag, attrs) {
-    var el = document.createElementNS(SVG_NS, tag);
-    for (var k in attrs) el.setAttribute(k, attrs[k]);
-    return el;
+  // Stable pseudo-random number in [0, 1) for a person and a purpose.
+  function rnd(i, k) {
+    var x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+  function gauss(i, k) {
+    var u = Math.max(1e-6, rnd(i, k));
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * rnd(i, k + 1));
   }
 
-  function norm(s) {
-    return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  // "Ludwig van Beethoven" -> "Beethoven", "Vincent van Gogh" -> "van Gogh".
+  function shortName(name) {
+    var w = name.trim().split(/\s+/);
+    if (name.length <= 14 || w.length < 2) return name;
+    var last = w[w.length - 1];
+    var before = w[w.length - 2];
+    if (/^(van|von|da|de|des|di|du|der|den|la|le)$/.test(before) && last.length < 6) return before + ' ' + last;
+    return last;
+  }
+
+  function rgba(hex, a) {
+    var n = parseInt(String(hex).replace('#', ''), 16);
+    if (isNaN(n)) n = 0x555555;
+    return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
   }
 
   function init(root) {
-    var dataEl = root.querySelector(".aoc-tl-data");
-    if (!dataEl) return;
-    var data;
-    try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
-    if (!data.people || !data.people.length) return;
-    var id = "aoc-tl-" + (++uid);
+    var dataEl = root.querySelector('.aoc-tl-data');
+    var i18nEl = root.querySelector('.aoc-tl-i18n');
+    var canvas = root.querySelector('.aoc-tl-canvas');
+    var stage = root.querySelector('.aoc-tl-stage');
+    if (!dataEl || !canvas || !canvas.getContext) return;
+    var data = JSON.parse(dataEl.textContent);
+    var T = i18nEl ? JSON.parse(i18nEl.textContent) : {};
+    var ctx = canvas.getContext('2d');
 
-    var stage = root.querySelector(".aoc-tl-stage");
-    var canvas = root.querySelector(".aoc-tl-canvas");
-    var detail = root.querySelector(".aoc-tl-detail");
-    var hint = detail.querySelector(".aoc-tl-hint");
-    var hintText = hint ? hint.textContent : "";
-    var fieldButtons = Array.prototype.slice.call(root.querySelectorAll(".aoc-tl-field"));
-    var search = root.querySelector(".aoc-tl-search input");
+    var fields = data.fields || [];
+    var fieldIndex = {};
+    var fieldColor = {};
+    var fieldName = {};
+    fields.forEach(function (f, i) { fieldIndex[f.slug] = i; fieldColor[f.slug] = f.color; fieldName[f.slug] = f.name; });
+    var start = data.start || 1400;
+    var end = data.end || 1950;
 
-    var fields = {};
-    data.fields.forEach(function (f) { fields[f.slug] = f; });
+    var people = (data.people || []).filter(function (p) { return p.field in fieldIndex; }).map(function (p, i) {
+      var died = p.died || Math.min(end, new Date().getFullYear());
+      var specks = [];
+      var n = 5 + Math.floor(rnd(i, 9) * 6);
+      for (var k = 0; k < n; k++) {
+        specks.push({ a: rnd(i, k) * TAU, d: 1.4 + rnd(i, k + 20) * 2.2, s: 0.7 + rnd(i, k + 40) * 1.6, w: (rnd(i, k + 60) - 0.5) * 0.6, phi: rnd(i, k + 80) * TAU });
+      }
+      return {
+        i: i, id: p.id, name: p.name, short: shortName(p.name), born: p.born, died: died, diedLabel: p.died,
+        field: p.field, description: p.description || '', connections: p.connections || [],
+        keyYear: p.key_year, keyWork: p.key_work || '',
+        r: 4 + Math.max(0, died - p.born) / 9, specks: specks,
+        x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, tx: 0, ty: 0, tz: 0, ta: 1, al: 1, ox: 0, oy: 0, delay: 0
+      };
+    });
+    if (!people.length) return;
+    root.classList.add('is-ready');
+
     var byId = {};
-    data.people.forEach(function (p) { byId[p.id] = p; p.links = []; });
-    // Connections are stored on one side only; make them symmetric.
-    data.people.forEach(function (p) {
-      (p.connections || []).forEach(function (cid) {
-        var q = byId[cid];
+    people.forEach(function (p) { byId[p.id] = p; });
+    var edges = [];
+    var seen = {};
+    people.forEach(function (p) {
+      p.connections.forEach(function (id) {
+        var q = byId[id];
         if (!q || q === p) return;
-        if (p.links.indexOf(q.id) === -1) p.links.push(q.id);
-        if (q.links.indexOf(p.id) === -1) q.links.push(p.id);
+        var key = Math.min(p.id, q.id) + '-' + Math.max(p.id, q.id);
+        if (!seen[key]) { seen[key] = 1; edges.push([p, q]); }
       });
     });
-    function colorOf(p) {
-      return fields[p.field] ? fields[p.field].color : "#8a857b";
+    var hasAge = function (p) { return p.keyYear && p.keyYear >= p.born; };
+    var ages = people.filter(hasAge).map(function (p) { return p.keyYear - p.born; });
+    var ageMin = ages.length ? Math.max(0, Math.floor((Math.min.apply(null, ages) - 3) / 10) * 10) : 20;
+    var ageMax = ages.length ? Math.ceil((Math.max.apply(null, ages) + 3) / 10) * 10 : 70;
+    var first = Math.ceil(start / 50) * 50;
+
+    var W = 0, H = 0;
+    var view = 'cloud';
+    var only = null;
+    var viewT = 0;
+
+    function area() {
+      var narrow = W < 640;
+      var left = narrow ? 44 : 110, right = narrow ? 14 : 70, top = 24, bottom = 36;
+      return { x0: left, x1: W - right, y0: top, y1: H - bottom, cx: (left + W - right) / 2, cy: (top + H - bottom) / 2, w: W - left - right, h: H - top - bottom };
     }
+    function xYear(a, y) { return a.x0 + (y - start) / (end - start) * a.w; }
+    function yAge(a, age) { return a.y1 - (age - ageMin) / (ageMax - ageMin) * a.h; }
 
-    var state = { field: "", query: "", hover: null, selected: null };
-
-    /* ---------- build DOM ---------- */
-    canvas.innerHTML = "";
-    canvas.classList.add("is-ready");
-    var plot = h("div", "aoc-tl-plot");
-    var bandLayer = h("div", "aoc-tl-bands");
-    bandLayer.setAttribute("aria-hidden", "true");
-    var links = svg("svg", { "class": "aoc-tl-links", "aria-hidden": "true" });
-    var defs = svg("defs", {});
-    links.appendChild(defs);
-    var linkLayer = svg("g", {});
-    links.appendChild(linkLayer);
-    var tags = h("div", "aoc-tl-tags");
-    tags.setAttribute("aria-hidden", "true");
-    plot.appendChild(bandLayer);
-    plot.appendChild(links);
-    var axis = h("div", "aoc-tl-axis");
-    axis.setAttribute("aria-hidden", "true");
-    var eras = h("div", "aoc-tl-eras");
-    // Hover read-out: a quiet caption line above the chart instead of a
-    // floating box, so nothing covers the lines being looked at.
-    var tip = h("div", "aoc-tl-readout");
-    tip.setAttribute("aria-hidden", "true");
-    root.insertBefore(tip, stage);
-    canvas.appendChild(plot);
-    canvas.appendChild(axis);
-    canvas.appendChild(eras);
-
-    var nodes = {};
-    data.people.forEach(function (p) {
-      var b = h("button", "aoc-tl-life");
-      b.type = "button";
-      var f = fields[p.field];
-      b.style.setProperty("--c", colorOf(p));
-      b.setAttribute("aria-label", p.name + ", " + years(p) + (f ? ", " + f.name : ""));
-      b.appendChild(h("span", "aoc-tl-name", p.name));
-      b.appendChild(h("span", "aoc-tl-bar"));
-      b.addEventListener("mouseenter", function () { setHover(p.id); });
-      b.addEventListener("mouseleave", function () { setHover(null); });
-      b.addEventListener("focus", function () { setHover(p.id); });
-      b.addEventListener("blur", function () { setHover(null); });
-      b.addEventListener("click", function () { select(state.selected === p.id ? null : p.id); });
-      plot.appendChild(b);
-      nodes[p.id] = b;
-    });
-    plot.appendChild(tags);
-
-    /* ---------- helpers ---------- */
-    function years(p) {
-      return p.born + "–" + (p.died == null ? "" : p.died);
-    }
-
-    var measureCtx = document.createElement("canvas").getContext("2d");
-    function textWidth(s, px) {
-      measureCtx.font = "500 " + (px || 12.5) + "px " + (getComputedStyle(root).getPropertyValue("--aoc-ui-font") || "sans-serif");
-      return measureCtx.measureText(s).width;
-    }
-
-    function matches(p) {
-      if (!state.query) return true;
-      var q = norm(state.query);
-      return norm(p.name).indexOf(q) !== -1 || norm(p.description).indexOf(q) !== -1;
-    }
-
-    function visible() {
-      return data.people.filter(function (p) { return !state.field || p.field === state.field; });
-    }
-
-    /* ---------- layout ---------- */
-    var geo = {};
-    var width = 0;
-    var padL = GUTTER;
-    var padR = 28;
-    var labelled = false;
-
-    function x(year) {
-      var t = (year - data.start) / (data.end - data.start);
-      return padL + t * (width - padL - padR);
-    }
-
-    // Greedy interval packing: each person goes in the first lane where
-    // they don't overlap anyone (including the space their name needs).
-    function pack(list, withNames) {
-      var lanes = [];
-      var placed = [];
-      list.slice().sort(function (a, b) { return a.born - b.born; }).forEach(function (p) {
-        var x0 = Math.max(x(p.born), x(data.start));
-        var x1 = Math.min(x(p.died == null ? data.end : p.died), x(data.end));
-        var reach = withNames ? Math.max(x1, x0 + textWidth(p.name) + 6) : x1;
-        var lane = 0;
-        while (lane < lanes.length && lanes[lane] > x0 - (withNames ? 16 : 8)) lane++;
-        lanes[lane] = reach;
-        placed.push({ p: p, lane: lane, x0: x0, x1: x1 });
-      });
-      return { lanes: lanes.length, placed: placed };
-    }
-
-    function layout() {
-      width = Math.max(stage.clientWidth, MIN_WIDTH);
-      canvas.style.width = width + "px";
-      var list = visible();
-      var groups = [];
-      if (state.field) {
-        groups.push({ field: fields[state.field], people: list });
-      } else {
-        data.fields.forEach(function (f) {
-          var ps = list.filter(function (p) { return p.field === f.slug; });
-          if (ps.length) groups.push({ field: f, people: ps });
+    /* ---------- target positions per view ---------- */
+    var views = {
+      cloud: function () {
+        var a = area();
+        var R = Math.min(a.w * 0.9, a.h * 1.7) * 0.5;
+        var corners = [[1, 1, 1], [-1, -1, 1], [-1, 1, -1], [1, -1, -1]];
+        var pos = people.map(function (p) {
+          var mine = only === p.field;
+          var c = mine ? [0, 0, 0] : corners[fieldIndex[p.field] % 4].map(function (v) { return v * R * 0.33; });
+          var sd = R * (mine ? 0.42 : 0.24);
+          return [c[0] * 1.3 + gauss(p.i, 11) * sd * 1.3, c[1] * 0.7 + gauss(p.i, 13) * sd * 0.55, c[2] + gauss(p.i, 15) * sd];
         });
-        var other = list.filter(function (p) { return !fields[p.field]; });
-        if (other.length) groups.push({ field: null, people: other });
-      }
-      padL = groups.length > 1 ? GUTTER : 28;
-
-      // Show names on the lines when they fit in a reasonable height,
-      // otherwise draw compact lines and reveal names on hover.
-      labelled = true;
-      var laneH = 32;
-      var packed = groups.map(function (g) { return pack(g.people, true); });
-      var total = packed.reduce(function (s, r) { return s + r.lanes; }, 0);
-      var maxH = Math.max(300, Math.min(window.innerHeight * 0.52, 520));
-      if (total * laneH + groups.length * 22 > maxH) {
-        labelled = false;
-        laneH = 13;
-        packed = groups.map(function (g) { return pack(g.people, false); });
-      }
-      canvas.classList.toggle("is-compact", !labelled);
-      canvas.classList.toggle("has-bands", groups.length > 1);
-
-      var y = 14;
-      var bandGap = labelled ? 12 : 22;
-      var barOffset = labelled ? 22 : 6;
-      bandLayer.innerHTML = "";
-      geo = {};
-      groups.forEach(function (g, gi) {
-        var r = packed[gi];
-        var top = y;
-        if (groups.length > 1) {
-          var band = h("div", "aoc-tl-band");
-          band.style.top = (top - 4) + "px";
-          band.style.height = (r.lanes * laneH + 8) + "px";
-          band.style.left = (padL - 16) + "px";
-          if (g.field) band.style.setProperty("--c", g.field.color);
-          var lab = h("span", "aoc-tl-band-label");
-          lab.style.width = (padL - 28) + "px";
-          lab.style.left = -(padL - 16) + "px";
-          lab.appendChild(h("span", "aoc-tl-band-dot"));
-          lab.appendChild(document.createTextNode(g.field ? g.field.name : ""));
-          var n = h("span", "aoc-tl-band-count", String(g.people.length));
-          lab.appendChild(n);
-          band.appendChild(lab);
-          bandLayer.appendChild(band);
+        var sel = people.filter(function (p) { return !only || p.field === only; });
+        for (var it = 0; it < 60; it++) {
+          for (var i = 0; i < sel.length; i++) for (var j = i + 1; j < sel.length; j++) {
+            var A = pos[sel[i].i], B = pos[sel[j].i];
+            var dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2];
+            var L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+            var m = (sel[i].r + sel[j].r) * 1.9 + 8;
+            if (L < m) {
+              var k = (m - L) / L * 0.5;
+              A[0] -= dx * k; A[1] -= dy * k; A[2] -= dz * k;
+              B[0] += dx * k; B[1] += dy * k; B[2] += dz * k;
+            }
+          }
         }
-        r.placed.forEach(function (it) {
-          geo[it.p.id] = { x0: it.x0, x1: it.x1, y: top + it.lane * laneH + barOffset };
-        });
-        y += r.lanes * laneH + bandGap;
-      });
-      var height = y - bandGap + 14;
-      plot.style.height = height + "px";
-      links.setAttribute("width", width);
-      links.setAttribute("height", height);
-      links.setAttribute("viewBox", "0 0 " + width + " " + height);
-
-      var i = 0;
-      data.people.forEach(function (p) {
-        var b = nodes[p.id];
-        var g = geo[p.id];
-        if (!g) {
-          b.classList.add("is-out");
-          b.tabIndex = -1;
-          return;
-        }
-        b.classList.remove("is-out");
-        b.tabIndex = 0;
-        b.style.left = g.x0 + "px";
-        b.style.top = (g.y - barOffset) + "px";
-        b.style.width = Math.max(g.x1 - g.x0, 4) + "px";
-        b.classList.toggle("is-cut", p.died == null || p.died > data.end);
-        b.style.setProperty("--i", i++);
-      });
-
-      drawAxis();
-      drawEras();
-      paint();
-    }
-
-    function drawAxis() {
-      axis.innerHTML = "";
-      var step = 50;
-      var first = Math.ceil(data.start / step) * step;
-      for (var yr = first; yr <= data.end; yr += step) {
-        var major = yr % 100 === 0;
-        var t = h("span", "aoc-tl-tick" + (major ? " is-major" : ""));
-        t.style.left = x(yr) + "px";
-        if (major || width > 1200) t.appendChild(h("span", null, String(yr)));
-        axis.appendChild(t);
-      }
-      axis.style.setProperty("--axis-start", x(data.start) + "px");
-      axis.style.setProperty("--axis-end", (width - x(data.end)) + "px");
-      // Faint century gridlines through the plot.
-      var firstCentury = Math.ceil(data.start / 100) * 100;
-      plot.style.setProperty("--grid-start", x(firstCentury) + "px");
-      plot.style.setProperty("--grid-step", (x(firstCentury + 100) - x(firstCentury)) + "px");
-      plot.style.setProperty("--grid-end", (width - x(data.end)) + "px");
-    }
-
-    function drawEras() {
-      eras.innerHTML = "";
-      var f = state.field ? fields[state.field] : null;
-      var list = f ? f.eras : data.periods;
-      eras.classList.toggle("is-field", !!f);
-      if (f) eras.style.setProperty("--c", f.color);
-      (list || []).forEach(function (e) {
-        var a = Math.max(e.start, data.start);
-        var b = Math.min(e.end, data.end);
-        if (b <= a) return;
-        var el = h("div", "aoc-tl-era");
-        el.style.left = x(a) + "px";
-        el.style.width = (x(b) - x(a)) + "px";
-        el.title = e.label + " (" + e.start + "–" + e.end + ")";
-        el.appendChild(h("span", null, e.label));
-        eras.appendChild(el);
-      });
-    }
-
-    /* ---------- state painting ---------- */
-    function paint() {
-      var active = state.hover != null ? state.hover : state.selected;
-      var linked = {};
-      if (active != null && byId[active]) {
-        byId[active].links.forEach(function (lid) { linked[lid] = true; });
-      }
-      var anyMatch = false;
-      data.people.forEach(function (p) {
-        var b = nodes[p.id];
-        var m = matches(p);
-        if (m && state.query && geo[p.id]) anyMatch = true;
-        b.classList.toggle("is-active", p.id === active);
-        b.classList.toggle("is-selected", p.id === state.selected);
-        b.classList.toggle("is-linked", !!linked[p.id]);
-        b.classList.toggle("is-match", !!state.query && m);
-        b.classList.toggle("is-dim",
-          (active != null && p.id !== active && !linked[p.id]) ||
-          (active == null && !!state.query && !m));
-        b.setAttribute("aria-pressed", p.id === state.selected ? "true" : "false");
-      });
-      root.classList.toggle("has-active", active != null);
-      root.classList.toggle("has-no-match", !!state.query && !anyMatch);
-      var tipBox = drawTip(state.hover);
-      drawLinks(active);
-      drawTags(active, tipBox);
-    }
-
-    function mid(g) {
-      return (g.x0 + g.x1) / 2;
-    }
-
-    // Arcs from the person to each connection: a thin curve that bows
-    // upward, fading from the person's field colour to the other's.
-    function drawLinks(active) {
-      while (linkLayer.firstChild) linkLayer.removeChild(linkLayer.firstChild);
-      while (defs.firstChild) defs.removeChild(defs.firstChild);
-      if (active == null || !geo[active]) return;
-      var a = geo[active];
-      var p = byId[active];
-      var x1 = mid(a), y1 = a.y;
-      p.links.forEach(function (lid, n) {
-        var b = geo[lid];
-        if (!b) return;
-        var q = byId[lid];
-        var x2 = mid(b), y2 = b.y;
-        var dx = Math.abs(x2 - x1);
-        var lift = Math.max(22, Math.min(96, dx * 0.32));
-        var top = Math.min(y1, y2) - lift;
-        var gid = id + "-g" + n;
-        var grad = svg("linearGradient", { id: gid, gradientUnits: "userSpaceOnUse", x1: x1, y1: 0, x2: x2, y2: 0 });
-        grad.appendChild(svg("stop", { offset: "0", "stop-color": colorOf(p) }));
-        grad.appendChild(svg("stop", { offset: "1", "stop-color": colorOf(q) }));
-        defs.appendChild(grad);
-        var path = svg("path", {
-          d: "M" + x1 + "," + y1 + " C" + x1 + "," + top + " " + x2 + "," + top + " " + x2 + "," + y2,
-          stroke: "url(#" + gid + ")",
-          "class": "aoc-tl-arc"
-        });
-        linkLayer.appendChild(path);
-        if (!reduceMotion && path.getTotalLength) {
-          var len = path.getTotalLength();
-          path.style.strokeDasharray = len;
-          path.style.strokeDashoffset = len;
-          path.getBoundingClientRect();
-          path.style.transition = "stroke-dashoffset 0.45s cubic-bezier(0.25, 1, 0.5, 1) " + (n * 0.03) + "s";
-          path.style.strokeDashoffset = "0";
-        }
-        linkLayer.appendChild(svg("circle", { cx: x2, cy: y2, r: 3.2, fill: colorOf(q), "class": "aoc-tl-node" }));
-      });
-      linkLayer.appendChild(svg("circle", { cx: x1, cy: y1, r: 4, fill: colorOf(p), "class": "aoc-tl-node is-source" }));
-    }
-
-    // In the compact view, put small name tags on connected people, but
-    // only where they don't collide with each other or the tooltip.
-    function drawTags(active, avoid) {
-      tags.innerHTML = "";
-      if (labelled || active == null || !geo[active]) return;
-      // (in the labelled view the names are already on the lines)
-      var boxes = avoid ? [avoid] : [];
-      function free(r) {
-        return boxes.every(function (o) {
-          return r.x1 < o.x0 - 4 || r.x0 > o.x1 + 4 || r.y1 < o.y0 - 2 || r.y0 > o.y1 + 2;
-        });
-      }
-      var list = [active].concat(byId[active].links).filter(function (lid) { return geo[lid]; });
-      list.forEach(function (lid, n) {
-        var g = geo[lid];
-        var p = byId[lid];
-        var w = textWidth(p.name, 11.5) + 12;
-        var cx = Math.max(w / 2 + 2, Math.min(width - w / 2 - 2, mid(g)));
-        var r = { x0: cx - w / 2, x1: cx + w / 2, y0: g.y - 24, y1: g.y - 6 };
-        if (n > 0 && !free(r)) return;
-        boxes.push(r);
-        var t = h("span", "aoc-tl-tag" + (n === 0 ? " is-source" : ""), p.name);
-        t.style.left = r.x0 + "px";
-        t.style.top = r.y0 + "px";
-        t.style.setProperty("--c", colorOf(p));
-        tags.appendChild(t);
-      });
-    }
-
-    function drawTip(tid) {
-      var show = tid;
-      if (show == null || !byId[show] || show === state.selected) {
-        tip.classList.remove("is-on");
-        return null;
-      }
-      var p = byId[show];
-      var f = fields[p.field];
-      tip.innerHTML = "";
-      tip.style.setProperty("--c", colorOf(p));
-      tip.appendChild(h("span", "aoc-tl-readout-dot"));
-      tip.appendChild(h("strong", "aoc-tl-readout-name", p.name));
-      tip.appendChild(h("span", "aoc-tl-readout-meta", years(p) + (f ? " · " + f.name : "")));
-      if (p.description) tip.appendChild(h("span", "aoc-tl-readout-desc", p.description));
-      tip.classList.add("is-on");
-      return null;
-    }
-
-    /* ---------- detail card ---------- */
-    function renderDetail() {
-      detail.innerHTML = "";
-      var p = state.selected != null ? byId[state.selected] : null;
-      if (!p) {
-        detail.appendChild(legend());
-        return;
-      }
-      var f = fields[p.field];
-      var card = h("article", "aoc-tl-card");
-      card.style.setProperty("--c", colorOf(p));
-      var meta = h("p", "aoc-tl-card-meta");
-      if (f) meta.appendChild(h("span", "aoc-tl-card-field", f.name));
-      meta.appendChild(h("span", null, years(p)));
-      if (p.died != null) meta.appendChild(h("span", null, "Lived " + (p.died - p.born) + " years"));
-      card.appendChild(meta);
-      card.appendChild(h("h2", "aoc-tl-card-name", p.name));
-      if (p.description) card.appendChild(h("p", "aoc-tl-card-desc", p.description));
-      if (p.links.length) {
-        var row = h("div", "aoc-tl-card-links");
-        row.appendChild(h("span", "aoc-tl-card-label", "Connected to"));
-        var chips = h("div", "aoc-tl-chips");
-        p.links
-          .map(function (lid) { return byId[lid]; })
-          .sort(function (a, b) { return a.born - b.born; })
-          .forEach(function (q) {
-            var chip = h("button", "aoc-tl-chip");
-            chip.type = "button";
-            chip.style.setProperty("--c", colorOf(q));
-            chip.appendChild(h("span", "aoc-tl-chip-name", q.name));
-            chip.appendChild(h("span", "aoc-tl-chip-years", years(q)));
-            chip.addEventListener("click", function () { select(q.id, true); });
-            chips.appendChild(chip);
+        return pos;
+      },
+      fields: function () {
+        var a = area();
+        var n = Math.max(fields.length, 1);
+        var lane = {}, lanes = 1;
+        if (only) {
+          var used = [];
+          people.filter(function (p) { return p.field === only; }).sort(function (p, q) { return p.born - q.born; }).forEach(function (p) {
+            var k = used.findIndex(function (e) { return e < p.born - 28; });
+            if (k < 0) { k = used.length; used.push(0); }
+            used[k] = p.born; lane[p.id] = k;
           });
-        row.appendChild(chips);
-        card.appendChild(row);
+          lanes = Math.max(used.length, 3);
+        }
+        return people.map(function (p) {
+          var x = xYear(a, p.born);
+          var row = a.y0 + (fieldIndex[p.field] + 0.5) / n * a.h;
+          if (only && p.field === only) return [x - a.cx, a.y0 + a.h * 0.12 + (lane[p.id] + 0.5) / lanes * a.h * 0.76 + Math.sin(p.born / 30) * a.h * 0.03 - a.cy, 0];
+          return [x - a.cx, row + Math.sin(p.born / 40 + fieldIndex[p.field]) * a.h * 0.04 - a.cy, 0];
+        });
+      },
+      age: function () {
+        var a = area();
+        return people.map(function (p) {
+          var age = hasAge(p) ? p.keyYear - p.born : ageMin;
+          return [xYear(a, p.born) - a.cx, yAge(a, age) - a.cy, 0];
+        });
       }
-      var close = h("button", "aoc-tl-close");
-      close.type = "button";
-      close.setAttribute("aria-label", "Close");
-      close.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-      close.addEventListener("click", function () { select(null); });
-      card.appendChild(close);
-      detail.appendChild(card);
-    }
+    };
+    var is3D = function () { return view === 'cloud'; };
 
-    // Key explaining the two marks, plus the editor's hint text.
-    function legend() {
-      var k = h("div", "aoc-tl-legend");
-      var life = h("span", "aoc-tl-key");
-      life.innerHTML = '<svg viewBox="0 0 34 10" width="34" height="10" aria-hidden="true"><rect x="1" y="3.5" width="32" height="3" rx="1.5" fill="currentColor"/></svg>';
-      life.appendChild(document.createTextNode("A life, from birth to death"));
-      var link = h("span", "aoc-tl-key");
-      link.innerHTML = '<svg viewBox="0 0 34 14" width="34" height="14" aria-hidden="true"><path d="M3 12 C3 1 31 1 31 12" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="3" cy="12" r="2" fill="currentColor"/><circle cx="31" cy="12" r="2" fill="currentColor"/></svg>';
-      link.appendChild(document.createTextNode("Connection: influence, teaching or exchange"));
-      k.appendChild(life);
-      k.appendChild(link);
-      if (hintText) k.appendChild(h("span", "aoc-tl-key aoc-tl-key-hint", hintText));
-      return k;
-    }
-
-    /* ---------- actions ---------- */
-    function setHover(hid) {
-      state.hover = hid;
-      paint();
-    }
-
-    function select(sid, reveal) {
-      state.selected = sid;
-      if (sid != null && state.field && byId[sid].field !== state.field) {
-        setField("");
-      }
-      renderDetail();
-      paint();
-      if (sid != null && reveal) {
-        nodes[sid].focus({ preventScroll: true });
-        scrollIntoStage(sid);
-      }
-    }
-
-    function scrollIntoStage(sid) {
-      var g = geo[sid];
-      if (!g) return;
-      var m = mid(g);
-      if (m < stage.scrollLeft + 40 || m > stage.scrollLeft + stage.clientWidth - 40) {
-        stage.scrollTo({ left: m - stage.clientWidth / 2, behavior: reduceMotion ? "auto" : "smooth" });
-      }
-    }
-
-    function setField(slug) {
-      state.field = slug;
-      fieldButtons.forEach(function (b) {
-        b.setAttribute("aria-pressed", b.getAttribute("data-field") === slug ? "true" : "false");
+    function layout(animate) {
+      var pos = views[view]();
+      people.forEach(function (p, i) {
+        p.tx = pos[i][0]; p.ty = pos[i][1]; p.tz = pos[i][2];
+        p.ta = (only && p.field !== only) || (view === 'age' && !hasAge(p)) ? 0 : 1;
+        p.delay = animate && !reduceMotion ? (i % 13) * 18 + rnd(i, 5) * 120 : 0;
+        if (!animate || reduceMotion) { p.x = p.tx; p.y = p.ty; p.z = p.tz; }
       });
-      layout();
+      viewT = performance.now();
     }
 
-    fieldButtons.forEach(function (b) {
-      b.addEventListener("click", function () {
-        var slug = b.getAttribute("data-field");
-        setField(state.field === slug ? "" : slug);
+    /* ---------- controls ---------- */
+    var caption = root.querySelector('.aoc-tl-caption');
+    function setCaption() {
+      if (!caption) return;
+      caption.textContent = view === 'fields' ? format(T.fields || '', first, Math.floor(end / 50) * 50) : (T[view] || '');
+    }
+    root.querySelectorAll('.aoc-tl-views [data-view]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        view = b.getAttribute('data-view');
+        root.querySelectorAll('.aoc-tl-views [data-view]').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+        select(null); fan = null; setCaption(); layout(true);
+      });
+    });
+    root.querySelectorAll('.aoc-tl-field').forEach(function (b) {
+      b.addEventListener('click', function () {
+        only = b.getAttribute('data-field') || null;
+        root.querySelectorAll('.aoc-tl-field').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        select(null); fan = null; layout(true);
       });
     });
 
-    if (search) {
-      search.addEventListener("input", function () {
-        state.query = search.value.trim();
-        paint();
-      });
-      search.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          var hit = data.people.filter(function (p) { return state.query && matches(p); });
-          if (hit.length) select(hit[0].id, true);
-        }
-      });
-    }
+    /* ---------- pointer: hover, click, drag to turn ---------- */
+    var mouse = { x: -1e4, y: -1e4 };
+    var hover = null, sel = null, fan = null, drag = null, down = null;
+    var rot = 0, tilt = 0, spin = reduceMotion ? 0 : 0.0016;
+    var card = root.querySelector('.aoc-tl-card');
 
-    root.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") {
-        if (state.selected != null) select(null);
-        else if (search && search.value) { search.value = ""; state.query = ""; paint(); }
+    function pick(x, y) {
+      var best = null, bd = 1e9;
+      people.forEach(function (p) {
+        var d = Math.hypot(p.dx - x, p.dy - y);
+        if (p.al > 0.5 && d < p.r * p.p + 10 && d < bd) { bd = d; best = p; }
+      });
+      return best;
+    }
+    function select(p) {
+      sel = p;
+      if (!card) return;
+      if (!p) { card.hidden = true; return; }
+      card.querySelector('.aoc-tl-card-name').textContent = p.name;
+      var meta = p.born + '–' + (p.diedLabel || '') + ' · ' + (fieldName[p.field] || '');
+      if (hasAge(p)) meta += ' · ' + format(T.known || '%1$s (%2$d), %3$d', p.keyWork, p.keyYear, p.keyYear - p.born);
+      card.querySelector('.aoc-tl-card-meta').textContent = meta;
+      card.querySelector('.aoc-tl-card-desc').textContent = p.description;
+      card.hidden = false;
+    }
+    canvas.addEventListener('pointermove', function (e) {
+      mouse.x = e.offsetX; mouse.y = e.offsetY;
+      if (drag) {
+        rot = drag.r - (e.clientX - drag.x) * 0.008;
+        tilt = Math.max(-0.9, Math.min(0.9, drag.t - (e.clientY - drag.y) * 0.006));
       }
     });
+    canvas.addEventListener('pointerleave', function () { mouse.x = mouse.y = -1e4; });
+    canvas.addEventListener('pointerdown', function (e) {
+      down = { x: e.clientX, y: e.clientY };
+      if (is3D() && e.pointerType === 'mouse') {
+        drag = { x: e.clientX, y: e.clientY, r: rot, t: tilt };
+        canvas.setPointerCapture(e.pointerId);
+      }
+    });
+    canvas.addEventListener('pointerup', function (e) {
+      drag = null;
+      if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5) select(pick(e.offsetX, e.offsetY));
+      down = null;
+    });
+    root.addEventListener('keydown', function (e) { if (e.key === 'Escape') select(null); });
 
-    /* ---------- go ---------- */
-    layout();
-    renderDetail();
-    if (!reduceMotion) {
-      root.classList.add("is-entering");
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () { root.classList.add("is-in"); });
+    /* ---------- size ---------- */
+    function resize() {
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = stage.clientWidth; H = stage.clientHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      layout(false);
+    }
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); else window.addEventListener('resize', resize);
+    resize();
+    people.forEach(function (p) { p.x = (rnd(p.i, 7) - 0.5) * 40; p.y = (rnd(p.i, 8) - 0.5) * 40; p.z = 0; });
+    setCaption();
+    layout(true);
+
+    // Only animate while the picture is on screen.
+    var visible = true, running = false;
+    function kick() { if (visible && !running) { running = true; requestAnimationFrame(frame); } }
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (en) { visible = en[0].isIntersecting; kick(); }).observe(stage);
+    }
+
+    /* ---------- drawing ---------- */
+    var ink = getComputedStyle(root).color || '#000';
+    var display = getComputedStyle(root).getPropertyValue('--aoc-display') || 'Georgia, serif';
+    var ui = getComputedStyle(root).getPropertyValue('--aoc-ui-font') || 'sans-serif';
+
+    function frame(now) {
+      if (!visible) { running = false; return; }
+      var t = reduceMotion ? 0 : now / 1000;
+      var a = area();
+      ctx.clearRect(0, 0, W, H);
+
+      if (is3D()) {
+        if (!drag && !hover && !sel && !fan) rot += spin;
+        tilt += ((drag ? tilt : 0.32) - tilt) * 0.02;
+      } else {
+        rot = Math.atan2(Math.sin(rot), Math.cos(rot)) * 0.93;
+        tilt *= 0.93;
+      }
+      var cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(tilt), st = Math.sin(tilt), F = 1100;
+      function proj(x, y, z) {
+        var x1 = x * cr + z * sr, z1 = -x * sr + z * cr;
+        var y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
+        var p = F / (F + z2);
+        return [a.cx + x1 * p, a.cy + y2 * p, p, z2];
+      }
+
+      people.forEach(function (p) {
+        var k = now - viewT > p.delay ? 0.045 : 0;
+        if (reduceMotion) k = 1;
+        p.vx = (p.vx + (p.tx - p.x) * k) * 0.82; p.vy = (p.vy + (p.ty - p.y) * k) * 0.82; p.vz = (p.vz + (p.tz - p.z) * k) * 0.82;
+        if (reduceMotion) { p.x = p.tx; p.y = p.ty; p.z = p.tz; } else { p.x += p.vx; p.y += p.vy; p.z += p.vz; }
+        p.al += (p.ta - p.al) * (reduceMotion ? 1 : 0.08);
+        var q = proj(p.x + Math.sin(t * 0.5 + p.i) * 2.2, p.y + Math.cos(t * 0.43 + p.i * 1.7) * 2.2, p.z);
+        p.dx = q[0]; p.dy = q[1]; p.p = q[2]; p.depth = q[3];
+        p.fog = Math.max(0.3, Math.min(1, 0.55 + (p.p - 0.8) * 1.6));
       });
-      setTimeout(function () { root.classList.remove("is-entering"); }, 2200);
-    } else {
-      root.classList.add("is-in");
-    }
 
-    var lastW = stage.clientWidth;
-    if (window.ResizeObserver) {
-      new ResizeObserver(function () {
-        if (stage.clientWidth !== lastW) {
-          lastW = stage.clientWidth;
-          layout();
+      // Overlapping dots under the pointer slide apart up and down.
+      if (fan && (Math.abs(mouse.x - fan.cx) > 60 || Math.abs(mouse.y - fan.cy) > fan.half + 30 || fan.members.some(function (p) { return p.al < 0.5; }))) fan = null;
+      if (!fan && !drag) {
+        var near = people.filter(function (p) { return p.al > 0.5 && Math.hypot(p.dx - mouse.x, p.dy - mouse.y) < p.r * p.p + 6; });
+        if (near.length) {
+          var grp = people.filter(function (p) {
+            return p.al > 0.5 && near.some(function (n) { return n === p || Math.hypot(p.dx - n.dx, p.dy - n.dy) < (p.r * p.p + n.r * n.p) * 0.9; });
+          });
+          if (grp.length > 1) {
+            grp.sort(function (p, q) { return p.dy - q.dy || p.born - q.born; });
+            var gap = function (p) { return p.r * p.p * 2 + 12; };
+            var total = grp.reduce(function (s, p) { return s + gap(p); }, 0);
+            var cx = grp.reduce(function (s, p) { return s + p.dx; }, 0) / grp.length;
+            var cy = grp.reduce(function (s, p) { return s + p.dy; }, 0) / grp.length;
+            var y = cy - total / 2;
+            var ys = {};
+            grp.forEach(function (p) { ys[p.id] = y + gap(p) / 2; y += gap(p); });
+            fan = { cx: cx, cy: cy, half: total / 2, members: grp, ys: ys };
+          }
         }
-      }).observe(stage);
+      }
+      people.forEach(function (p) {
+        var ty = fan && fan.members.indexOf(p) >= 0 ? fan.ys[p.id] - p.dy : 0;
+        p.ox += (0 - p.ox) * 0.22;
+        p.oy += (ty - p.oy) * 0.22;
+        p.bx = p.dx; p.by = p.dy;
+        p.dx += p.ox; p.dy += p.oy;
+      });
+
+      hover = mouse.x > -1e3 ? pick(mouse.x, mouse.y) : null;
+      canvas.style.cursor = hover ? 'pointer' : (is3D() ? 'grab' : 'default');
+      var focus = sel || hover;
+      var related = [];
+      if (focus) {
+        related.push(focus);
+        edges.forEach(function (e) { if (e[0] === focus) related.push(e[1]); if (e[1] === focus) related.push(e[0]); });
+      }
+      var isRelated = function (p) { return related.indexOf(p) >= 0; };
+
+      // Guides: year lines, field names, age scale.
+      var g = Math.min(1, (now - viewT) / 900);
+      ctx.save();
+      ctx.globalAlpha = reduceMotion ? 1 : g;
+      ctx.strokeStyle = 'rgba(0,0,0,.1)'; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1;
+      ctx.font = '11px ' + ui;
+      if (!is3D()) {
+        ctx.textAlign = 'center';
+        for (var yr = first; yr <= end; yr += 50) {
+          var x = xYear(a, yr);
+          if (W < 640 && yr % 100) continue;
+          ctx.beginPath(); ctx.moveTo(x, a.y0); ctx.lineTo(x, a.y1); ctx.stroke();
+          ctx.fillText(yr, x, a.y1 + 20);
+        }
+        ctx.textAlign = 'left';
+      }
+      if (view === 'age') {
+        ctx.textAlign = 'right';
+        for (var ag = ageMin; ag <= ageMax; ag += 10) ctx.fillText(format(T.years || '%d', ag), a.x0 - 10, yAge(a, ag) + 4);
+        ctx.textAlign = 'left';
+        if (only) {
+          var list = people.filter(function (p) { return p.field === only && hasAge(p); }).map(function (p) { return p.keyYear - p.born; }).sort(function (x, y) { return x - y; });
+          if (list.length) {
+            var med = list[Math.floor(list.length / 2)];
+            var my = yAge(a, med);
+            ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = fieldColor[only];
+            ctx.beginPath(); ctx.moveTo(a.x0, my); ctx.lineTo(a.x1, my); ctx.stroke(); ctx.restore();
+            ctx.fillStyle = fieldColor[only]; ctx.font = 'italic 14px ' + display;
+            ctx.textAlign = 'right'; ctx.fillText(format(T.typical || '%d', med), a.x1, my - 6); ctx.textAlign = 'left';
+          }
+        }
+      }
+      if (view === 'fields' && !only && W >= 640) {
+        ctx.font = 'italic 15px ' + display; ctx.textAlign = 'right';
+        fields.forEach(function (f, i) {
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.name, a.x0 - 18, a.y0 + (i + 0.5) / fields.length * a.h + 5);
+        });
+        ctx.textAlign = 'left';
+      }
+      ctx.restore();
+
+      // Threads
+      edges.forEach(function (e) {
+        var u = e[0], w = e[1];
+        var ea = Math.min(u.al, w.al) * Math.min(u.fog, w.fog);
+        if (ea < 0.02) return;
+        var on = focus && (u === focus || w === focus);
+        var mx = (u.dx + w.dx) / 2, my = (u.dy + w.dy) / 2;
+        ctx.beginPath(); ctx.moveTo(u.dx, u.dy);
+        ctx.quadraticCurveTo(mx - (w.dy - u.dy) * 0.18, my + (w.dx - u.dx) * 0.18, w.dx, w.dy);
+        ctx.strokeStyle = 'rgba(0,0,0,' + (on ? 0.55 : focus ? 0.04 : (only ? 0.22 : 0.09)) * ea + ')';
+        ctx.lineWidth = on ? 1.1 : 0.7;
+        ctx.stroke();
+      });
+
+      // Dots, far ones first
+      people.slice().sort(function (p, q) { return q.depth - p.depth; }).forEach(function (p) {
+        if (p.al < 0.01) return;
+        var dim = focus && !isRelated(p) && p !== hover;
+        var al = (dim ? (sel ? 0.07 : 0.25) : 1) * p.al * p.fog;
+        var col = fieldColor[p.field];
+        p.specks.forEach(function (s) {
+          var ang = s.a + t * s.w, rr = p.r * s.d;
+          var q = proj(p.x + Math.cos(ang) * rr, p.y + Math.sin(ang) * rr * Math.cos(s.phi), p.z + Math.sin(ang) * rr * Math.sin(s.phi));
+          ctx.beginPath(); ctx.arc(q[0] + p.ox, q[1] + p.oy, s.s * q[2], 0, TAU);
+          ctx.fillStyle = rgba(col, 0.55 * al); ctx.fill();
+        });
+        if (Math.abs(p.oy) > 3) {
+          ctx.beginPath(); ctx.moveTo(p.bx, p.by); ctx.lineTo(p.dx, p.dy);
+          ctx.strokeStyle = 'rgba(0,0,0,' + 0.25 * p.al + ')'; ctx.lineWidth = 0.6; ctx.stroke();
+        }
+        var r = p.r * p.p * (p === hover || p === sel ? 1.3 : 1);
+        ctx.beginPath(); ctx.arc(p.dx, p.dy, r, 0, TAU);
+        ctx.fillStyle = rgba(col, 0.28 * al); ctx.fill();
+        ctx.strokeStyle = rgba(col, 0.85 * al); ctx.lineWidth = 1; ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.dx, p.dy, 1.6, 0, TAU);
+        ctx.fillStyle = 'rgba(0,0,0,' + 0.7 * al + ')'; ctx.fill();
+
+        var showLabel = p !== sel && ((sel && isRelated(p)) || p === hover || (fan && fan.members.indexOf(p) >= 0) || (only && !focus && p.field === only));
+        if (showLabel) {
+          var label = view === 'age' && only && !focus && hasAge(p) ? p.short + ' (' + (p.keyYear - p.born) + ')' : p.short;
+          ctx.font = (p === hover ? 17 : 13) + 'px ' + display;
+          ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,' + 0.9 * p.al + ')';
+          ctx.strokeText(label, p.dx + r + 5, p.dy + 4);
+          ctx.fillStyle = ink; ctx.globalAlpha = p.al; ctx.fillText(label, p.dx + r + 5, p.dy + 4); ctx.globalAlpha = 1;
+        }
+      });
+
+      // Card beside the selected person, on the side away from their connections
+      if (card && !card.hidden) {
+        if (!sel || sel.al < 0.5) { select(null); }
+        else {
+          var others = related.filter(function (p) { return p !== sel; });
+          var mean = others.length ? others.reduce(function (s, p) { return s + p.dx; }, 0) / others.length : sel.dx - 1;
+          var cw = card.offsetWidth, ch = card.offsetHeight, rr2 = sel.r * sel.p + 24;
+          var left = mean > sel.dx ? sel.dx - rr2 - cw : sel.dx + rr2;
+          if (left < 8) left = sel.dx + rr2;
+          if (left + cw > W - 8) left = Math.max(8, sel.dx - rr2 - cw);
+          card.style.left = left + 'px';
+          card.style.top = Math.max(8, Math.min(H - ch - 8, sel.dy - 30)) + 'px';
+        }
+      }
+      requestAnimationFrame(frame);
     }
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    kick();
   }
 
-  function boot() {
-    document.querySelectorAll("[data-aoc-timeline]").forEach(init);
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
+  function boot() { document.querySelectorAll('[data-aoc-timeline]').forEach(init); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

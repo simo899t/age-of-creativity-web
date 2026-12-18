@@ -2,10 +2,10 @@
 /**
  * Server render of the Creators timeline.
  *
- * Prints the intro, the field filter and a plain list of every creator.
- * view.js turns the list into the interactive timeline; without JavaScript
- * (or for search engines and screen readers) the list is still a complete,
- * readable index of the people.
+ * Prints the intro, the field filter, the view tabs and a plain list of every
+ * creator. view.js draws the people as dots on a canvas (a turning cloud, the
+ * fields over time, age at best-known work); without JavaScript (or for search
+ * engines and screen readers) the list is still a complete, readable index.
  *
  * @var array    $attributes
  * @var string   $content
@@ -21,7 +21,6 @@ $fields = [];
 foreach ($data['fields'] as $f) {
     $fields[$f['slug']] = $f;
 }
-$counts = array_count_values(array_filter(array_column($data['people'], 'field')));
 
 $title    = get_bloginfo('name');
 $question = get_bloginfo('description');
@@ -51,45 +50,50 @@ $wrapper = get_block_wrapper_attributes([
     </header>
   <?php endif; ?>
 
-  <div class="aoc-tl-toolbar">
-    <div class="aoc-tl-fields" role="group" aria-label="<?php esc_attr_e('Filter by field', 'aoc'); ?>">
-      <button type="button" class="aoc-tl-field" data-field="" aria-pressed="true">
-        <?php esc_html_e('All fields', 'aoc'); ?> <span class="aoc-tl-count"><?php echo count($data['people']); ?></span>
+  <div class="aoc-tl-fields" role="group" aria-label="<?php esc_attr_e('Show field', 'aoc'); ?>">
+    <button type="button" class="aoc-tl-field" data-field="" aria-pressed="true"><?php esc_html_e('All fields', 'aoc'); ?></button>
+    <?php foreach ($data['fields'] as $f) : ?>
+      <button type="button" class="aoc-tl-field" data-field="<?php echo esc_attr($f['slug']); ?>" aria-pressed="false" style="--aoc-field:<?php echo esc_attr($f['color']); ?>">
+        <span class="aoc-tl-swatch" aria-hidden="true"></span><?php echo esc_html($f['name']); ?>
       </button>
-      <?php foreach ($data['fields'] as $f) : ?>
-        <button type="button" class="aoc-tl-field" data-field="<?php echo esc_attr($f['slug']); ?>" aria-pressed="false" style="--aoc-field:<?php echo esc_attr($f['color']); ?>">
-          <span class="aoc-tl-swatch" aria-hidden="true"></span><?php echo esc_html($f['name']); ?>
-          <span class="aoc-tl-count"><?php echo (int) ($counts[$f['slug']] ?? 0); ?></span>
-        </button>
-      <?php endforeach; ?>
-    </div>
-    <label class="aoc-tl-search">
-      <span class="screen-reader-text"><?php esc_html_e('Find a person', 'aoc'); ?></span>
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <input type="search" placeholder="<?php esc_attr_e('Find a person or work…', 'aoc'); ?>" autocomplete="off">
-    </label>
+    <?php endforeach; ?>
   </div>
 
   <div class="aoc-tl-stage">
-    <div class="aoc-tl-canvas">
-      <ol class="aoc-tl-fallback">
-        <?php foreach ($data['people'] as $p) : ?>
-          <li>
-            <strong><?php echo esc_html($p['name']); ?></strong>
-            (<?php echo esc_html($p['born'] . '–' . ($p['died'] ?? '')); ?>)<?php
-            if (isset($fields[$p['field']])) {
-                echo ', ' . esc_html($fields[$p['field']]['name']);
-            } ?>.
-            <?php echo esc_html($p['description']); ?>
-          </li>
-        <?php endforeach; ?>
-      </ol>
+    <canvas class="aoc-tl-canvas" aria-hidden="true"></canvas>
+    <div class="aoc-tl-card" aria-live="polite" hidden>
+      <p class="aoc-tl-card-name"></p>
+      <p class="aoc-tl-card-meta"></p>
+      <p class="aoc-tl-card-desc"></p>
     </div>
+    <ol class="aoc-tl-fallback">
+      <?php foreach ($data['people'] as $p) : ?>
+        <li>
+          <strong><?php echo esc_html($p['name']); ?></strong>
+          (<?php echo esc_html($p['born'] . '–' . ($p['died'] ?? '')); ?>)<?php
+          if (isset($fields[$p['field']])) {
+              echo ', ' . esc_html($fields[$p['field']]['name']);
+          } ?>.
+          <?php echo esc_html($p['description']); ?>
+        </li>
+      <?php endforeach; ?>
+    </ol>
   </div>
 
-  <div class="aoc-tl-detail" aria-live="polite">
-    <p class="aoc-tl-hint"><?php echo esc_html($attributes['hint'] ?? ''); ?></p>
+  <p class="aoc-tl-caption"></p>
+  <div class="aoc-tl-views" role="tablist" aria-label="<?php esc_attr_e('View', 'aoc'); ?>">
+    <button type="button" role="tab" data-view="cloud" aria-selected="true"><?php esc_html_e('Cloud', 'aoc'); ?></button>
+    <button type="button" role="tab" data-view="fields" aria-selected="false"><?php esc_html_e('Fields', 'aoc'); ?></button>
+    <button type="button" role="tab" data-view="age" aria-selected="false"><?php esc_html_e('Age at best-known work', 'aoc'); ?></button>
   </div>
 
+  <script type="application/json" class="aoc-tl-i18n"><?php echo wp_json_encode([
+      'cloud'  => __('People, grouped by field. Bigger dots lived longer. Drag to turn, click a dot to read more.', 'aoc'),
+      'fields' => __('Each field from %1$d (left) to %2$d (right). Dots sit at the year the person was born.', 'aoc'),
+      'age'    => __('How old each person was when they made their best-known work.', 'aoc'),
+      'known'  => __('best-known work %1$s (%2$d), aged %3$d', 'aoc'),
+      'typical'=> __('typical age %d', 'aoc'),
+      'years'  => __('%d yrs', 'aoc'),
+  ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?></script>
   <script type="application/json" class="aoc-tl-data"><?php echo wp_json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?></script>
 </section>
