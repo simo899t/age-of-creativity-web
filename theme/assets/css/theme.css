@@ -1000,3 +1000,12 @@ a:where(:not(.wp-element-button)):hover {
 .aoc-is-home .aoc-header > .aoc-header__row {
   max-width: none;
 }
+
+@media (min-width: 900px) {
+  .aoc-is-home .aoc-header {
+    padding-block: 1rem !important;
+  }
+  .aoc-is-home .aoc-header .aoc-nav {
+    font-size: clamp(0.95rem, 1.15vw, 1.2rem);
+  }
+}

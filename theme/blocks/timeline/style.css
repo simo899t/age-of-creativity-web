@@ -230,64 +230,47 @@
   outline-offset: 2px;
 }
 
-/* Desktop: the whole picture fits on one screen. Title and filter share a
-   row, the picture takes the height that is left, and the caption and view
-   tabs share the bottom row. */
+/* Desktop: the whole picture fits on one screen. The project name moves to
+   the header (top left) and the research question becomes the headline. */
 @media (min-width: 900px) and (min-height: 560px) {
-  .aoc-tl.alignfull.is-ready {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "intro fields"
-      "stage stage"
-      "caption views";
-    column-gap: 2rem;
-    align-items: end;
-  }
   .alignfull.is-ready .aoc-tl-intro {
-    grid-area: intro;
     position: relative;
     z-index: 1;
-    justify-self: start;
-    max-width: none;
-    margin: 0;
-    padding: 0;
-    text-align: left;
+    max-width: 44rem;
+    margin: 0 auto 1rem;
   }
-  .alignfull.is-ready .aoc-tl-kicker {
-    margin-bottom: 0.5rem;
-  }
-  .alignfull.is-ready .aoc-tl-title {
-    font-size: clamp(2.5rem, 4.2vw, 4.25rem);
+  .alignfull.is-ready .aoc-tl-intro:has(.aoc-tl-question) .aoc-tl-kicker,
+  .alignfull.is-ready .aoc-tl-intro:has(.aoc-tl-question) .aoc-tl-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
   .alignfull.is-ready .aoc-tl-question {
-    margin: 0.5rem 0 0;
-    max-width: none;
-    font-size: 1.1rem;
-  }
-  .alignfull.is-ready .aoc-tl-fields {
-    grid-area: fields;
-    justify-content: flex-end;
-    margin: 0;
+    margin: 0 auto;
+    max-width: 30ch;
+    font-size: clamp(2rem, 3.2vw, 3.5rem);
+    font-style: normal;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--aoc-ink);
+    text-wrap: balance;
   }
   .alignfull.is-ready .aoc-tl-stage {
-    grid-area: stage;
-    align-self: stretch;
-    height: clamp(20rem, calc(100svh - 19.5rem), 60rem);
+    height: clamp(20rem, calc(100svh - 23.5rem), 60rem);
   }
   .alignfull.is-ready .aoc-tl-caption {
-    grid-area: caption;
-    justify-self: start;
-    align-self: center;
-    max-width: none;
-    margin: 0;
-    padding: 0;
-    text-align: left;
+    margin: 0.25rem auto 0.6rem;
   }
+  .alignfull.is-ready .aoc-tl-fields,
+  .alignfull.is-ready .aoc-tl-caption,
   .alignfull.is-ready .aoc-tl-views {
-    grid-area: views;
-    justify-self: end;
-    margin: 0;
+    font-size: clamp(1rem, 1.25vw, 1.3rem);
+  }
+  .aoc-is-home:has(.aoc-tl-question) .aoc-header__title {
+    visibility: visible;
   }
 }
 

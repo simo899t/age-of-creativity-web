@@ -26,7 +26,7 @@
     });
   }
 
-  var TILT_MIN = 0.12, TILT = 0.45; // how far the cloud can be tipped (0 = side on)
+  var TILT_MIN = 0.08, TILT = 0.24; // how far the cloud can be tipped (0 = side on)
   // The canvas reaches this far above and below its box, so a turning
   // cloud can drift into the white space instead of being cut off.
   var BLEED = 24;
@@ -166,27 +166,36 @@
           var halfW = Math.min(a.w * (W < 640 ? 0.48 : 0.46), a.h * 1.5), halfH = a.h / 2 + BLEED - 4;
           // Try the cloud at every turn and tilt it can take, and shrink or
           // grow it until the widest projected spread just fits.
-          function reach(s) {
+          // Widest projected reach for a horizontal scale (x and z, so it holds
+          // at every turn) and a vertical one, as fractions of the room.
+          function reach(sh, sv) {
             var mx = 0, my = 0;
             for (var r = 0; r < TAU; r += TAU / 16) {
               var cr = Math.cos(r), sr = Math.sin(r);
-              for (var t = TILT_MIN; t <= TILT + 1e-6; t += (TILT - TILT_MIN) / 4) {
+              for (var t = TILT_MIN; t <= TILT + 1e-6; t += (TILT - TILT_MIN) / 3) {
                 var ct = Math.cos(t), st = Math.sin(t);
                 sel.forEach(function (p) {
-                  var q = pos[p.i], x = q[0] * s, y = q[1] * s, z = q[2] * s;
+                  var q = pos[p.i], x = q[0] * sh, y = q[1] * sv, z = q[2] * sh;
                   var x1 = x * cr + z * sr, z1 = -x * sr + z * cr;
                   var y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
-                  var k = 1100 / (1100 + z2), e = p.r * 1.2;
+                  var k = 1100 / (1100 + z2), e = p.r * 1.1;
                   mx = Math.max(mx, (Math.abs(x1) + e) * k);
                   my = Math.max(my, (Math.abs(y2) + e) * k);
                 });
               }
             }
-            return Math.max(mx / halfW, my / halfH);
+            return [mx / halfW, my / halfH];
           }
-          var lo = 0.05, hi = 6;
-          for (var n = 0; n < 18; n++) { var mid = (lo + hi) / 2; if (reach(mid) > 1) hi = mid; else lo = mid; }
-          pos.forEach(function (q) { q[0] *= lo; q[1] *= lo; q[2] *= lo; });
+          function largest(fits) {
+            var lo = 0.05, hi = 8;
+            for (var n = 0; n < 16; n++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+            return lo;
+          }
+          // Fill the width first, then the height; the cloud may stretch a
+          // little sideways or up and down to suit the shape of the screen.
+          var sh = largest(function (v) { var m = reach(v, v * 0.9); return m[0] <= 1 && m[1] <= 1; });
+          var sv = Math.min(sh * 2.2, largest(function (v) { return reach(sh, v)[1] <= 1; }));
+          pos.forEach(function (q) { q[0] *= sh; q[1] *= sv; q[2] *= sh; });
         }
         spread(60);
         fit();
@@ -308,7 +317,7 @@
       var dpr = Math.min(2, window.devicePixelRatio || 1);
       W = stage.clientWidth; H = stage.clientHeight + 2 * BLEED;
       // Dots grow with the picture, so a wide screen isn't a sea of specks.
-      var grow = Math.max(1, Math.min(1.9, W / 900, H / 420));
+      var grow = Math.max(1, Math.min(2.3, W / 700, H / 300));
       people.forEach(function (p) { p.r = p.r0 * grow; });
       canvas.width = W * dpr; canvas.height = H * dpr;
       canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
@@ -341,7 +350,7 @@
 
       if (is3D()) {
         if (!drag && !hover && !sel && !fan) rot += spin;
-        tilt += ((drag ? tilt : 0.32) - tilt) * 0.02;
+        tilt += ((drag ? tilt : 0.16) - tilt) * 0.02;
       } else {
         rot = Math.atan2(Math.sin(rot), Math.cos(rot)) * 0.93;
         tilt *= 0.93;
@@ -409,7 +418,7 @@
       ctx.save();
       ctx.globalAlpha = reduceMotion ? 1 : g;
       ctx.strokeStyle = 'rgba(0,0,0,.1)'; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1;
-      ctx.font = (W < 640 ? 12 : W > 1500 ? 16 : 14) + 'px ' + ui;
+      ctx.font = (W < 640 ? 12 : W > 1500 ? 18 : 16) + 'px ' + ui;
       if (!is3D()) {
         ctx.textAlign = 'center';
         for (var yr = first; yr <= end; yr += 50) {
