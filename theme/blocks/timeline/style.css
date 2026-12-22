@@ -116,9 +116,9 @@
   position: absolute;
   /* Reaches into the white space above and below (BLEED in view.js), so
      the turning cloud is never cut off at the edge of its box. */
-  inset: -56px 0;
+  inset: -24px 0;
   width: 100%;
-  height: calc(100% + 112px);
+  height: calc(100% + 48px);
   display: block;
   /* Let the page scroll on touch screens; mouse drag turns the cloud. */
   touch-action: pan-y;
@@ -228,6 +228,67 @@
 .aoc-tl-views button:focus-visible {
   outline: 2px solid var(--aoc-ink);
   outline-offset: 2px;
+}
+
+/* Desktop: the whole picture fits on one screen. Title and filter share a
+   row, the picture takes the height that is left, and the caption and view
+   tabs share the bottom row. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .aoc-tl.alignfull.is-ready {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "intro fields"
+      "stage stage"
+      "caption views";
+    column-gap: 2rem;
+    align-items: end;
+  }
+  .alignfull.is-ready .aoc-tl-intro {
+    grid-area: intro;
+    position: relative;
+    z-index: 1;
+    justify-self: start;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+  }
+  .alignfull.is-ready .aoc-tl-kicker {
+    margin-bottom: 0.5rem;
+  }
+  .alignfull.is-ready .aoc-tl-title {
+    font-size: clamp(2.5rem, 4.2vw, 4.25rem);
+  }
+  .alignfull.is-ready .aoc-tl-question {
+    margin: 0.5rem 0 0;
+    max-width: none;
+    font-size: 1.1rem;
+  }
+  .alignfull.is-ready .aoc-tl-fields {
+    grid-area: fields;
+    justify-content: flex-end;
+    margin: 0;
+  }
+  .alignfull.is-ready .aoc-tl-stage {
+    grid-area: stage;
+    align-self: stretch;
+    height: clamp(20rem, calc(100svh - 19.5rem), 60rem);
+  }
+  .alignfull.is-ready .aoc-tl-caption {
+    grid-area: caption;
+    justify-self: start;
+    align-self: center;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+  }
+  .alignfull.is-ready .aoc-tl-views {
+    grid-area: views;
+    justify-self: end;
+    margin: 0;
+  }
 }
 
 @media (max-width: 640px) {

@@ -29,7 +29,7 @@
   var TILT_MIN = 0.12, TILT = 0.45; // how far the cloud can be tipped (0 = side on)
   // The canvas reaches this far above and below its box, so a turning
   // cloud can drift into the white space instead of being cut off.
-  var BLEED = 56;
+  var BLEED = 24;
   // Stable pseudo-random number in [0, 1) for a person and a purpose.
   function rnd(i, k) {
     var x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
@@ -308,7 +308,7 @@
       var dpr = Math.min(2, window.devicePixelRatio || 1);
       W = stage.clientWidth; H = stage.clientHeight + 2 * BLEED;
       // Dots grow with the picture, so a wide screen isn't a sea of specks.
-      var grow = Math.max(1, Math.min(1.9, W / 900));
+      var grow = Math.max(1, Math.min(1.9, W / 900, H / 420));
       people.forEach(function (p) { p.r = p.r0 * grow; });
       canvas.width = W * dpr; canvas.height = H * dpr;
       canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
