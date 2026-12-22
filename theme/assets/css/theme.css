@@ -281,6 +281,10 @@ a:where(:not(.wp-element-button)):hover {
 .aoc-hero > * {
   width: 100%;
 }
+/* A full-width child bleeds past the hero's side padding on both sides. */
+.aoc-hero > .alignfull {
+  width: auto;
+}
 .aoc-home-content {
   margin-top: 0;
 }
@@ -986,4 +990,22 @@ a:where(:not(.wp-element-button)):hover {
 .has-global-padding > .wp-block-post-content.alignfull.has-global-padding {
   padding-left: var(--wp--style--root--padding-left);
   padding-right: var(--wp--style--root--padding-right);
+}
+
+/* The front-page picture runs edge to edge, so its header does too: the logo
+   lines up with the right edge of the filter and view tabs. */
+.aoc-is-home .aoc-header.has-global-padding {
+  padding-inline: clamp(0.75rem, 2.5vw, 3rem);
+}
+.aoc-is-home .aoc-header > .aoc-header__row {
+  max-width: none;
+}
+
+@media (min-width: 900px) {
+  .aoc-is-home .aoc-header {
+    padding-block: 1rem !important;
+  }
+  .aoc-is-home .aoc-header .aoc-nav {
+    font-size: clamp(0.95rem, 1.15vw, 1.2rem);
+  }
 }

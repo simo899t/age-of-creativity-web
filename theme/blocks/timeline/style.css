@@ -116,9 +116,9 @@
   position: absolute;
   /* Reaches into the white space above and below (BLEED in view.js), so
      the turning cloud is never cut off at the edge of its box. */
-  inset: -56px 0;
+  inset: -24px 0;
   width: 100%;
-  height: calc(100% + 112px);
+  height: calc(100% + 48px);
   display: block;
   /* Let the page scroll on touch screens; mouse drag turns the cloud. */
   touch-action: pan-y;
@@ -228,6 +228,50 @@
 .aoc-tl-views button:focus-visible {
   outline: 2px solid var(--aoc-ink);
   outline-offset: 2px;
+}
+
+/* Desktop: the whole picture fits on one screen. The project name moves to
+   the header (top left) and the research question becomes the headline. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .alignfull.is-ready .aoc-tl-intro {
+    position: relative;
+    z-index: 1;
+    max-width: 44rem;
+    margin: 0 auto 1rem;
+  }
+  .alignfull.is-ready .aoc-tl-intro:has(.aoc-tl-question) .aoc-tl-kicker,
+  .alignfull.is-ready .aoc-tl-intro:has(.aoc-tl-question) .aoc-tl-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .alignfull.is-ready .aoc-tl-question {
+    margin: 0 auto;
+    max-width: 30ch;
+    font-size: clamp(2rem, 3.2vw, 3.5rem);
+    font-style: normal;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--aoc-ink);
+    text-wrap: balance;
+  }
+  .alignfull.is-ready .aoc-tl-stage {
+    height: clamp(20rem, calc(100svh - 23.5rem), 60rem);
+  }
+  .alignfull.is-ready .aoc-tl-caption {
+    margin: 0.25rem auto 0.6rem;
+  }
+  .alignfull.is-ready .aoc-tl-fields,
+  .alignfull.is-ready .aoc-tl-caption,
+  .alignfull.is-ready .aoc-tl-views {
+    font-size: clamp(1rem, 1.25vw, 1.3rem);
+  }
+  .aoc-is-home:has(.aoc-tl-question) .aoc-header__title {
+    visibility: visible;
+  }
 }
 
 @media (max-width: 640px) {
