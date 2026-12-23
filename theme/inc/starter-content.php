@@ -207,15 +207,44 @@ function aoc_person_block($name, $role, $bio, $img = '') {
 }
 
 function aoc_team_page_content() {
-    $bio = 'Two or three sentences about research interests and role in the project.';
-    return '<!-- wp:group {"align":"wide","className":"aoc-people","layout":{"type":"default"}} -->
-<div class="wp-block-group alignwide aoc-people">'
-        . aoc_person_block('Name Surname', 'Principal investigator', $bio)
-        . aoc_person_block('Name Surname', 'Postdoctoral researcher', $bio)
-        . aoc_person_block('Name Surname', 'PhD fellow', $bio)
-        . aoc_person_block('Simon Holm', 'Student assistant', 'Student assistant on the Age of Creativity project, working on the creators database and this website.', get_theme_file_uri('assets/img/team/simon.jpg'))
-        . '</div>
-<!-- /wp:group -->';
+    // Name, role, research interests, website, photo.
+    $team = [
+        ['Karol J. Borowiecki', 'Principal investigator · Professor, University of Southern Denmark', 'Leads The Age of Creativity, a study of how creativity persists into later life.', '', ''],
+        ['Julius Koschnick', 'Assistant Professor, University of Southern Denmark', 'Long-run economic growth, human capital, knowledge transmission and historical data.', 'https://juliuskoschnick.com/', ''],
+        ['Marc Law', 'Professor of Economics, University of Vermont', 'Regulation, economic history and cultural economics, especially classical music.', 'https://www.uvm.edu/cas/economics/profile/marc-law', ''],
+        ['Simon Holm', 'Student assistant', 'Works on the creators database and this website.', '', get_theme_file_uri('assets/img/team/simon.jpg')],
+    ];
+    $partners = [
+        ['Marco Palomeque', 'Assistant Professor, Universidad Complutense de Madrid', 'Cultural economics and data science.', 'https://sites.google.com/view/marco-palomeque', ''],
+        ['Litianqi Fan', 'PhD student in Economics, University of Warwick', 'Economic history, development economics and political economy.', 'https://warwick.ac.uk/fac/soc/economics/staff/lfan/', ''],
+        ['Rossana Scebba', 'Postdoctoral researcher (FWO), University of Antwerp', 'Department of Economics.', 'https://www.uantwerpen.be/en/staff/rossana-scebba_30104/', ''],
+        ['Roman Dimakov', 'PhD candidate in Economics, CERGE-EI', 'Economics of science, innovation and quantitative economic history.', 'https://sites.google.com/view/roman-dimakov/home', ''],
+    ];
+
+    $out = '';
+    // The team needs no heading under the page title; partners get one.
+    foreach (['' => $team, 'Partners' => $partners] as $heading => $people) {
+        if ($heading) {
+            $out .= '<!-- wp:heading {"align":"wide","className":"aoc-people-heading"} -->
+<h2 class="wp-block-heading alignwide aoc-people-heading">' . $heading . '</h2>
+<!-- /wp:heading -->
+
+';
+        }
+        $out .= '<!-- wp:group {"align":"wide","className":"aoc-people","layout":{"type":"default"}} -->
+<div class="wp-block-group alignwide aoc-people">';
+        foreach ($people as [$name, $role, $bio, $url, $img]) {
+            if ($url) {
+                $bio .= ' <a href="' . esc_url($url) . '">Website</a>';
+            }
+            $out .= aoc_person_block($name, $role, $bio, $img);
+        }
+        $out .= '</div>
+<!-- /wp:group -->
+
+';
+    }
+    return $out;
 }
 
 function aoc_block_p($text, $class = '') {
@@ -242,15 +271,17 @@ function aoc_install_pages() {
         ],
         'about' => [
             'title'   => 'About',
-            'excerpt' => 'Age of Creativity is a research project on how creative work changes over the course of a life.',
+            'excerpt' => 'The Age of Creativity: understanding how creativity persists into later life.',
             'content' =>
                 aoc_block_h('The research question') .
-                aoc_block_p('Do creators do their best work young, or does creativity take a different form later in life? The project follows the full life courses of composers, artists, writers and scientists to see when and how their work changed, and what made those changes possible.') .
-                aoc_block_h('Our approach') .
-                aoc_block_p('We combine historical case studies with a structured database of lives and works. Each creator is recorded with their dates, their field, the circumstances they worked under, such as patronage, employment, illness or exile, and their connections to other creators.') .
-                aoc_block_p('Comparing hundreds of life courses side by side makes it possible to ask questions that a single biography cannot answer: are late-life breakthroughs more common in some fields than others, and how much do they depend on the support around the creator?') .
-                aoc_block_h('Fields and period') .
-                aoc_block_p('The project covers four fields, music, art, literature and science, from around 1400 to 1950. The timeline on the front page shows a selection of the people we study.'),
+                aoc_block_p('How does creativity develop over a lifetime, when does it peak, and why can it continue into old age? The project asks which personal, social and institutional factors help creativity last.') .
+                aoc_block_h('Why it matters') .
+                aoc_block_p('Creativity drives innovation, discovery and progress, yet there is little systematic evidence on how it changes and persists in later life. That gap limits what we know about human potential across the lifespan.') .
+                aoc_block_h('Data and methods') .
+                aoc_block_p('The project builds large-scale datasets on artists, composers and academics, and combines economic, demographic and computational methods, including text, image and network analysis.') .
+                aoc_block_p('It aims to provide the first systematic, life-course evidence on creative ageing in the arts and academia, and a data-driven framework for studying it.') .
+                aoc_block_h('Funding') .
+                aoc_block_p('The Age of Creativity is led by Professor Karol J. Borowiecki at the University of Southern Denmark and funded by the Carlsberg Foundation (Semper Ardens: Accomplish, 2025). <a href="https://www.carlsbergfondet.dk/en/what-we-have-funded/cf25-1477/">Read the foundation’s project description</a>.'),
         ],
         'team' => [
             'title'   => 'Team',

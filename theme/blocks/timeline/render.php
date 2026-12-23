@@ -3,9 +3,9 @@
  * Server render of the Creators timeline.
  *
  * Prints the intro, the field filter, the view tabs and a plain list of every
- * creator. view.js draws the people as dots on a canvas (a turning cloud, the
- * fields over time, age at best-known work); without JavaScript (or for search
- * engines and screen readers) the list is still a complete, readable index.
+ * creator. view.js draws the people as dots on a canvas (a turning network and
+ * a chart of age at best-known work); without JavaScript (or for search engines
+ * and screen readers) the list is still a complete, readable index.
  *
  * @var array    $attributes
  * @var string   $content
@@ -83,16 +83,20 @@ $wrapper = get_block_wrapper_attributes([
   <p class="aoc-tl-caption"></p>
   <div class="aoc-tl-views" role="tablist" aria-label="<?php esc_attr_e('View', 'aoc'); ?>">
     <button type="button" role="tab" data-view="cloud" aria-selected="true"><?php esc_html_e('Cloud', 'aoc'); ?></button>
-    <button type="button" role="tab" data-view="fields" aria-selected="false"><?php esc_html_e('Fields', 'aoc'); ?></button>
     <button type="button" role="tab" data-view="age" aria-selected="false"><?php esc_html_e('Age at best-known work', 'aoc'); ?></button>
   </div>
 
+  <?php if (!empty($attributes['note'])) : ?>
+    <p class="aoc-tl-note"><?php echo esc_html($attributes['note']); ?></p>
+  <?php endif; ?>
+
   <script type="application/json" class="aoc-tl-i18n"><?php echo wp_json_encode([
-      'cloud'  => __('People, grouped by field. Bigger dots lived longer. Drag to turn, click a dot to read more.', 'aoc'),
-      'fields' => __('Each field from %1$d (left) to %2$d (right). Dots sit at the year the person was born.', 'aoc'),
-      'age'    => __('How old each person was when they made their best-known work.', 'aoc'),
+      'cloud'  => __('People, grouped by field. Lines join connected people, and bigger dots have more connections. Drag to turn, click a dot to read more.', 'aoc'),
+      'age'    => __('Each dot is a person: year of birth across, age at best-known work up the side. Click a dot to see the work.', 'aoc'),
+      'link'   => __('%d connection', 'aoc'),
+      'links'  => __('%d connections', 'aoc'),
       'known'  => __('best-known work %1$s (%2$d), aged %3$d', 'aoc'),
-      'typical'=> __('typical age %d', 'aoc'),
+      'typical'=> __('typical age', 'aoc'),
       'years'  => __('%d yrs', 'aoc'),
   ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?></script>
   <script type="application/json" class="aoc-tl-data"><?php echo wp_json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?></script>

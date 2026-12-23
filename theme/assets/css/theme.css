@@ -419,6 +419,19 @@ a:where(:not(.wp-element-button)):hover {
   margin-top: var(--wp--preset--spacing--40);
 }
 
+/* A heading over a full-width list of people stays above it, not beside it. */
+.aoc-content > h2.aoc-people-heading {
+  float: none;
+  width: auto;
+  max-width: var(--aoc-wide) !important;
+  margin-inline: auto !important;
+}
+.aoc-content > h2.aoc-people-heading + * {
+  margin-top: 1rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
 /* "Ruled" block style (Group → Styles → Ruled; slug kept as aoc-card so
    older content keeps working): a strong rule on top, no box. */
 .is-style-aoc-card {
