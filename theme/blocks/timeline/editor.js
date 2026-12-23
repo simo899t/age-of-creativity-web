@@ -27,6 +27,11 @@
               value: a.kicker,
               onChange: function (v) { set({ kicker: v }); }
             }),
+            el(c.TextareaControl, {
+              label: __('Note about the data, shown under the picture', 'aoc'),
+              value: a.note,
+              onChange: function (v) { set({ note: v }); }
+            }),
             el('p', { className: 'components-base-control__help' },
               __('The title and research question come from Settings → General (Site Title and Tagline).', 'aoc'))
           )

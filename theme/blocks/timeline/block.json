@@ -5,7 +5,7 @@
   "title": "Creators timeline",
   "category": "widgets",
   "icon": "chart-line",
-  "description": "The interactive picture of creators on the front page: a turning cloud, the fields over time, and age at best-known work. People and fields are edited under Creators in the dashboard.",
+  "description": "The interactive picture of creators on the front page: a turning network and a chart of age at best-known work. People and fields are edited under Creators in the dashboard.",
   "keywords": [
     "timeline",
     "creators",
@@ -16,6 +16,10 @@
     "kicker": {
       "type": "string",
       "default": "A research project"
+    },
+    "note": {
+      "type": "string",
+      "default": "For illustration only. A hand-picked sample of people, with example connections and best-known works that have not yet been checked against sources."
     },
     "showTitle": {
       "type": "boolean",

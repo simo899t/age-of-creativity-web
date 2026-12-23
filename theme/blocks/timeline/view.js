@@ -1,11 +1,11 @@
 /* Creators block on the front page.
  *
- * Every creator is a soft dot (sized by how long they lived) with a few small
- * specks around it, and thin threads join people who influenced each other.
- * The dots glide between three views:
- *   cloud   a slowly turning 3D cloud, one loose cluster per field (drag to turn)
- *   fields  one row per field, each person at their birth year
- *   age     birth year across, age at their best-known work up the side
+ * Every creator is a soft dot. The dots glide between two views:
+ *   cloud   a slowly turning 3D network, one loose cluster per field (drag to
+ *           turn); threads join connected people, and a dot's size is its
+ *           number of connections
+ *   age     a plain chart: birth year across, age at their best-known work up
+ *           the side, with a line through the typical age in each century
  * Hover shows a name, click opens a short card. Dots that overlap under the
  * pointer slide apart up and down so each one can be picked.
  *
@@ -87,7 +87,7 @@
         i: i, id: p.id, name: p.name, short: shortName(p.name), born: p.born, died: died, diedLabel: p.died,
         field: p.field, description: p.description || '', connections: p.connections || [],
         keyYear: p.key_year, keyWork: p.key_work || '',
-        r0: 4 + Math.max(0, died - p.born) / 9, r: 0, specks: specks,
+        r0: 0, r: 0, rs: 0, specks: specks,
         x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, tx: 0, ty: 0, tz: 0, ta: 1, al: 1, ox: 0, oy: 0, delay: 0
       };
     });
@@ -106,20 +106,24 @@
         if (!seen[key]) { seen[key] = 1; edges.push([p, q]); }
       });
     });
+    people.forEach(function (p) { p.degree = 0; });
+    edges.forEach(function (e) { e[0].degree++; e[1].degree++; });
+    people.forEach(function (p) { p.r0 = 4.5 + p.degree * 2.6; });
     var hasAge = function (p) { return p.keyYear && p.keyYear >= p.born; };
     var ages = people.filter(hasAge).map(function (p) { return p.keyYear - p.born; });
     var ageMin = ages.length ? Math.max(0, Math.floor((Math.min.apply(null, ages) - 2) / 5) * 5) : 20;
     var ageMax = ages.length ? Math.ceil((Math.max.apply(null, ages) + 2) / 5) * 5 : 70;
     var first = Math.ceil(start / 50) * 50;
 
-    var W = 0, H = 0;
+    var W = 0, H = 0, grow = 1;
+    var net = 1; // 1 = network (specks and threads), 0 = plain chart
     var view = 'cloud';
     var only = null;
     var viewT = 0;
 
     function area() {
       var narrow = W < 640;
-      var left = narrow ? 44 : (view === 'fields' ? 104 : 66), right = narrow ? 14 : 24, top = 16 + BLEED, bottom = 34 + BLEED;
+      var left = narrow ? 44 : 66, right = narrow ? 14 : 24, top = 16 + BLEED, bottom = 34 + BLEED;
       return { x0: left, x1: W - right, y0: top, y1: H - bottom, cx: (left + W - right) / 2, cy: (top + H - bottom) / 2, w: W - left - right, h: H - top - bottom };
     }
     function xYear(a, y) { return a.x0 + (y - start) / (end - start) * a.w; }
@@ -203,26 +207,6 @@
         fit();
         return pos;
       },
-      fields: function () {
-        var a = area();
-        var n = Math.max(fields.length, 1);
-        var lane = {}, lanes = 1;
-        if (only) {
-          var used = [];
-          people.filter(function (p) { return p.field === only; }).sort(function (p, q) { return p.born - q.born; }).forEach(function (p) {
-            var k = used.findIndex(function (e) { return e < p.born - 28; });
-            if (k < 0) { k = used.length; used.push(0); }
-            used[k] = p.born; lane[p.id] = k;
-          });
-          lanes = Math.max(used.length, 3);
-        }
-        return people.map(function (p) {
-          var x = xYear(a, p.born);
-          var row = a.y0 + (fieldIndex[p.field] + 0.5) / n * a.h;
-          if (only && p.field === only) return [x - a.cx, a.y0 + a.h * 0.12 + (lane[p.id] + 0.5) / lanes * a.h * 0.76 + Math.sin(p.born / 30) * a.h * 0.03 - a.cy, 0];
-          return [x - a.cx, row + Math.sin(p.born / 40 + fieldIndex[p.field]) * a.h * 0.04 - a.cy, 0];
-        });
-      },
       age: function () {
         var a = area();
         return people.map(function (p) {
@@ -234,6 +218,8 @@
     var is3D = function () { return view === 'cloud'; };
 
     function layout(animate) {
+      // The chart uses equal dots; size only means something in the network.
+      people.forEach(function (p) { p.r = (view === 'age' ? 5 : p.r0) * grow; });
       var pos = views[view]();
       people.forEach(function (p, i) {
         p.tx = pos[i][0]; p.ty = pos[i][1]; p.tz = pos[i][2];
@@ -248,7 +234,7 @@
     var caption = root.querySelector('.aoc-tl-caption');
     function setCaption() {
       if (!caption) return;
-      caption.textContent = view === 'fields' ? format(T.fields || '', first, Math.floor(end / 50) * 50) : (T[view] || '');
+      caption.textContent = T[view] || '';
     }
     root.querySelectorAll('.aoc-tl-views [data-view]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -286,6 +272,7 @@
       card.querySelector('.aoc-tl-card-name').textContent = p.name;
       var meta = p.born + '–' + (p.diedLabel || '') + ' · ' + (fieldName[p.field] || '');
       if (hasAge(p)) meta += ' · ' + format(T.known || '%1$s (%2$d), %3$d', p.keyWork, p.keyYear, p.keyYear - p.born);
+      if (view === 'cloud') meta += ' · ' + format(p.degree === 1 ? T.link || '%d' : T.links || '%d', p.degree);
       card.querySelector('.aoc-tl-card-meta').textContent = meta;
       card.querySelector('.aoc-tl-card-desc').textContent = p.description;
       card.hidden = false;
@@ -317,8 +304,7 @@
       var dpr = Math.min(2, window.devicePixelRatio || 1);
       W = stage.clientWidth; H = stage.clientHeight + 2 * BLEED;
       // Dots grow with the picture, so a wide screen isn't a sea of specks.
-      var grow = Math.max(1, Math.min(2.3, W / 700, H / 300));
-      people.forEach(function (p) { p.r = p.r0 * grow; });
+      grow = Math.max(1, Math.min(2.1, W / 700, H / 300));
       canvas.width = W * dpr; canvas.height = H * dpr;
       canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -341,6 +327,25 @@
     var ink = getComputedStyle(root).color || '#000';
     var display = getComputedStyle(root).getPropertyValue('--aoc-display') || 'Georgia, serif';
     var ui = getComputedStyle(root).getPropertyValue('--aoc-ui-font') || 'sans-serif';
+
+    // Median age at best-known work for each century of births. Centuries with
+    // fewer than three people are left out rather than drawn from too little.
+    function typicalAges() {
+      var groups = {};
+      people.forEach(function (p) {
+        if (!hasAge(p) || (only && p.field !== only)) return;
+        var century = Math.floor(p.born / 100) * 100;
+        (groups[century] = groups[century] || []).push(p.keyYear - p.born);
+      });
+      return Object.keys(groups).map(Number).sort(function (x, y) { return x - y; }).filter(function (c) {
+        return groups[c].length >= 3;
+      }).map(function (c) {
+        var list = groups[c].sort(function (x, y) { return x - y; });
+        var mid = Math.floor(list.length / 2);
+        var med = list.length % 2 ? list[mid] : (list[mid - 1] + list[mid]) / 2;
+        return { year: c + 50, age: med };
+      });
+    }
 
     function frame(now) {
       if (!visible) { running = false; return; }
@@ -369,6 +374,7 @@
         p.vx = (p.vx + (p.tx - p.x) * k) * 0.82; p.vy = (p.vy + (p.ty - p.y) * k) * 0.82; p.vz = (p.vz + (p.tz - p.z) * k) * 0.82;
         if (reduceMotion) { p.x = p.tx; p.y = p.ty; p.z = p.tz; } else { p.x += p.vx; p.y += p.vy; p.z += p.vz; }
         p.al += (p.ta - p.al) * (reduceMotion ? 1 : 0.08);
+        p.rs += (p.r - p.rs) * (reduceMotion ? 1 : 0.08);
         var q = proj(p.x + Math.sin(t * 0.5 + p.i) * 2.2, p.y + Math.cos(t * 0.43 + p.i * 1.7) * 2.2, p.z);
         p.dx = q[0]; p.dy = q[1]; p.p = q[2]; p.depth = q[3];
         p.fog = Math.max(0.3, Math.min(1, 0.55 + (p.p - 0.8) * 1.6));
@@ -407,64 +413,61 @@
       canvas.style.cursor = hover ? 'pointer' : (is3D() ? 'grab' : 'default');
       var focus = sel || hover;
       var related = [];
+      net += ((is3D() ? 1 : 0) - net) * (reduceMotion ? 1 : 0.08);
       if (focus) {
         related.push(focus);
-        edges.forEach(function (e) { if (e[0] === focus) related.push(e[1]); if (e[1] === focus) related.push(e[0]); });
+        if (is3D()) edges.forEach(function (e) { if (e[0] === focus) related.push(e[1]); if (e[1] === focus) related.push(e[0]); });
       }
       var isRelated = function (p) { return related.indexOf(p) >= 0; };
 
-      // Guides: year lines, field names, age scale.
+      // Guides for the chart: year and age lines, and the typical age.
       var g = Math.min(1, (now - viewT) / 900);
-      ctx.save();
-      ctx.globalAlpha = reduceMotion ? 1 : g;
-      ctx.strokeStyle = 'rgba(0,0,0,.1)'; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1;
-      ctx.font = (W < 640 ? 12 : W > 1500 ? 18 : 16) + 'px ' + ui;
-      if (!is3D()) {
+      if (view === 'age') {
+        ctx.save();
+        ctx.globalAlpha = reduceMotion ? 1 : g;
+        ctx.strokeStyle = 'rgba(0,0,0,.08)'; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1;
+        ctx.font = (W < 640 ? 12 : W > 1500 ? 18 : 16) + 'px ' + ui;
         ctx.textAlign = 'center';
         for (var yr = first; yr <= end; yr += 50) {
-          var x = xYear(a, yr);
           if (W < 640 && yr % 100) continue;
-          ctx.beginPath(); ctx.moveTo(x, a.y0); ctx.lineTo(x, a.y1); ctx.stroke();
-          ctx.fillText(yr, x, a.y1 + 24);
+          ctx.fillText(yr, xYear(a, yr), a.y1 + 24);
         }
-        ctx.textAlign = 'left';
-      }
-      if (view === 'age') {
         ctx.textAlign = 'right';
-        for (var ag = Math.ceil(ageMin / 10) * 10; ag <= ageMax; ag += 10) ctx.fillText(format(T.years || '%d', ag), a.x0 - 10, yAge(a, ag) + 5);
-        ctx.textAlign = 'left';
-        if (only) {
-          var list = people.filter(function (p) { return p.field === only && hasAge(p); }).map(function (p) { return p.keyYear - p.born; }).sort(function (x, y) { return x - y; });
-          if (list.length) {
-            var med = list[Math.floor(list.length / 2)];
-            var my = yAge(a, med);
-            ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = fieldColor[only];
-            ctx.beginPath(); ctx.moveTo(a.x0, my); ctx.lineTo(a.x1, my); ctx.stroke(); ctx.restore();
-            ctx.fillStyle = fieldColor[only]; ctx.font = 'italic 14px ' + display;
-            ctx.textAlign = 'right'; ctx.fillText(format(T.typical || '%d', med), a.x1, my - 6); ctx.textAlign = 'left';
+        for (var ag = Math.ceil(ageMin / 10) * 10; ag <= ageMax; ag += 10) {
+          var y = yAge(a, ag);
+          ctx.beginPath(); ctx.moveTo(a.x0, y); ctx.lineTo(a.x1, y); ctx.stroke();
+          ctx.fillText(format(T.years || '%d', ag), a.x0 - 10, y + 5);
+        }
+        var line = typicalAges().map(function (c) { return [xYear(a, c.year), yAge(a, c.age)]; });
+        if (line.length > 1) {
+          var tone = only ? fieldColor[only] : ink;
+          ctx.strokeStyle = tone; ctx.fillStyle = tone; ctx.lineWidth = 2;
+          ctx.beginPath();
+          line.forEach(function (q, i) { if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
+          ctx.stroke();
+          var last = line[line.length - 1];
+          // Label the line just past its end, or above it where there is no room.
+          ctx.font = 'italic 16px ' + display;
+          var label = T.typical || '';
+          if (last[0] + 10 + ctx.measureText(label).width <= W - 4) {
+            ctx.textAlign = 'left'; ctx.fillText(label, last[0] + 10, last[1] + 5);
+          } else {
+            ctx.textAlign = 'right'; ctx.fillText(label, last[0], last[1] - 10);
           }
         }
+        ctx.restore();
       }
-      if (view === 'fields' && !only && W >= 640) {
-        ctx.font = 'italic 15px ' + display; ctx.textAlign = 'right';
-        fields.forEach(function (f, i) {
-          ctx.fillStyle = f.color;
-          ctx.fillText(f.name, a.x0 - 18, a.y0 + (i + 0.5) / fields.length * a.h + 5);
-        });
-        ctx.textAlign = 'left';
-      }
-      ctx.restore();
 
       // Threads
       edges.forEach(function (e) {
         var u = e[0], w = e[1];
-        var ea = Math.min(u.al, w.al) * Math.min(u.fog, w.fog);
+        var ea = Math.min(u.al, w.al) * Math.min(u.fog, w.fog) * net;
         if (ea < 0.02) return;
         var on = focus && (u === focus || w === focus);
         var mx = (u.dx + w.dx) / 2, my = (u.dy + w.dy) / 2;
         ctx.beginPath(); ctx.moveTo(u.dx, u.dy);
         ctx.quadraticCurveTo(mx - (w.dy - u.dy) * 0.18, my + (w.dx - u.dx) * 0.18, w.dx, w.dy);
-        ctx.strokeStyle = 'rgba(0,0,0,' + (on ? 0.55 : focus ? 0.04 : (only ? 0.22 : 0.09)) * ea + ')';
+        ctx.strokeStyle = 'rgba(0,0,0,' + (on ? 0.6 : focus ? 0.05 : (only ? 0.3 : 0.18)) * ea + ')';
         ctx.lineWidth = on ? 1.1 : 0.7;
         ctx.stroke();
       });
@@ -475,22 +478,22 @@
         var dim = focus && !isRelated(p) && p !== hover;
         var al = (dim ? (sel ? 0.07 : 0.25) : 1) * p.al * p.fog;
         var col = fieldColor[p.field];
-        p.specks.forEach(function (s) {
-          var ang = s.a + t * s.w, rr = p.r * s.d;
+        if (net > 0.02) p.specks.forEach(function (s) {
+          var ang = s.a + t * s.w, rr = p.rs * s.d;
           var q = proj(p.x + Math.cos(ang) * rr, p.y + Math.sin(ang) * rr * Math.cos(s.phi), p.z + Math.sin(ang) * rr * Math.sin(s.phi));
           ctx.beginPath(); ctx.arc(q[0] + p.ox, q[1] + p.oy, s.s * q[2], 0, TAU);
-          ctx.fillStyle = rgba(col, 0.55 * al); ctx.fill();
+          ctx.fillStyle = rgba(col, 0.55 * al * net); ctx.fill();
         });
         if (Math.abs(p.oy) > 3) {
           ctx.beginPath(); ctx.moveTo(p.bx, p.by); ctx.lineTo(p.dx, p.dy);
           ctx.strokeStyle = 'rgba(0,0,0,' + 0.25 * p.al + ')'; ctx.lineWidth = 0.6; ctx.stroke();
         }
-        var r = p.r * p.p * (p === hover || p === sel ? 1.3 : 1);
+        var r = p.rs * p.p * (p === hover || p === sel ? 1.3 : 1);
         ctx.beginPath(); ctx.arc(p.dx, p.dy, r, 0, TAU);
-        ctx.fillStyle = rgba(col, 0.28 * al); ctx.fill();
+        ctx.fillStyle = rgba(col, (0.28 + 0.57 * (1 - net)) * al); ctx.fill();
         ctx.strokeStyle = rgba(col, 0.85 * al); ctx.lineWidth = 1; ctx.stroke();
         ctx.beginPath(); ctx.arc(p.dx, p.dy, 1.6, 0, TAU);
-        ctx.fillStyle = 'rgba(0,0,0,' + 0.7 * al + ')'; ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,' + 0.7 * al * net + ')'; ctx.fill();
 
         var showLabel = p !== sel && ((sel && isRelated(p)) || p === hover || (fan && fan.members.indexOf(p) >= 0) || (only && !focus && p.field === only));
         if (showLabel) {
