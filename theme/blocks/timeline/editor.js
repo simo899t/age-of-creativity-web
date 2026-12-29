@@ -28,12 +28,17 @@
               onChange: function (v) { set({ kicker: v }); }
             }),
             el(c.TextareaControl, {
+              label: __('Headline question', 'aoc'),
+              value: a.question,
+              onChange: function (v) { set({ question: v }); }
+            }),
+            el(c.TextareaControl, {
               label: __('Note about the data, shown under the picture', 'aoc'),
               value: a.note,
               onChange: function (v) { set({ note: v }); }
             }),
             el('p', { className: 'components-base-control__help' },
-              __('The title and research question come from Settings → General (Site Title and Tagline).', 'aoc'))
+              __('The title comes from Settings → General (Site Title).', 'aoc'))
           )
         ),
         el('div', { className: 'aoc-tl-editor__card' },

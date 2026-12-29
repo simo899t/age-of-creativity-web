@@ -13,7 +13,7 @@
   <p class="aoc-eyebrow">Report · November 2026</p>
   <!-- /wp:paragraph -->
   <!-- wp:heading {"level":3} -->
-  <h3 class="wp-block-heading">Age of Creativity: first research report</h3>
+  <h3 class="wp-block-heading">The Age of Creativity: first research report</h3>
   <!-- /wp:heading -->
   <!-- wp:paragraph -->
   <p>A short summary of what the report covers and who it is for. Two or three sentences is plenty.</p>

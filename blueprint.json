@@ -1,7 +1,7 @@
 {
   "$schema": "https://playground.wordpress.net/blueprint-schema.json",
   "meta": {
-    "title": "Age of Creativity",
+    "title": "The Age of Creativity",
     "description": "Runs the Age of Creativity theme in WordPress Playground with its starter pages, menu and creators.",
     "author": "simo899t"
   },
@@ -12,8 +12,8 @@
     {
       "step": "setSiteOptions",
       "options": {
-        "blogname": "Age of Creativity",
-        "blogdescription": "How does creativity evolve across the life course?",
+        "blogname": "The Age of Creativity",
+        "blogdescription": "Understanding How Creativity Persists into Later Life",
         "permalink_structure": "/%postname%/"
       }
     },
