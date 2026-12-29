@@ -212,6 +212,9 @@ function aoc_team_page_content() {
         ['Karol J. Borowiecki', 'Principal investigator · Professor, University of Southern Denmark', 'Leads The Age of Creativity, a study of how creativity persists into later life.', '', ''],
         ['Julius Koschnick', 'Assistant Professor, University of Southern Denmark', 'Long-run economic growth, human capital, knowledge transmission and historical data.', 'https://juliuskoschnick.com/', ''],
         ['Marc Law', 'Professor of Economics, University of Vermont', 'Regulation, economic history and cultural economics, especially classical music.', 'https://www.uvm.edu/cas/economics/profile/marc-law', ''],
+        ['Yuqing Song', 'Postdoc, economic history', '', '', ''],
+        ['Martin Hørlyk Kristensen', 'Postdoc, economic history', '', '', ''],
+        ['Helena Oprandi', 'PhD fellow, economic history', '', '', ''],
         ['Simon Holm', 'Student assistant', 'Works on the creators database and this website.', '', get_theme_file_uri('assets/img/team/simon.jpg')],
     ];
     $partners = [
