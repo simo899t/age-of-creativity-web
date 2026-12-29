@@ -4,7 +4,7 @@
  * Slug: aoc/event
  * Categories: aoc
  * Keywords: event, seminar, conference, workshop, date, programme
- * Description: An event: the date set large on the left, then title, time, place, a short description, a registration link and a simple programme.
+ * Description: An event: the date set large on the left, then title, time, place, a short description and a simple programme.
  */
 ?>
 <!-- wp:group {"tagName":"section","align":"wide","className":"aoc-event","style":{"spacing":{"margin":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|60"}}},"layout":{"type":"default"}} -->
@@ -51,13 +51,6 @@
       <!-- wp:paragraph -->
       <p>A short description of the event: what it is about, who is speaking and who should come.</p>
       <!-- /wp:paragraph -->
-      <!-- wp:buttons -->
-      <div class="wp-block-buttons">
-        <!-- wp:button {"className":"is-style-aoc-quiet"} -->
-        <div class="wp-block-button is-style-aoc-quiet"><a class="wp-block-button__link wp-element-button" href="#">Register</a></div>
-        <!-- /wp:button -->
-      </div>
-      <!-- /wp:buttons -->
 
       <!-- wp:heading {"level":3,"style":{"spacing":{"margin":{"top":"var:preset|spacing|50"}}}} -->
       <h3 class="wp-block-heading" style="margin-top:var(--wp--preset--spacing--50)">Programme</h3>
