@@ -92,7 +92,7 @@ $wrapper = get_block_wrapper_attributes([
 
   <script type="application/json" class="aoc-tl-i18n"><?php echo wp_json_encode([
       'cloud'  => __('People, grouped by field. Lines join connected people, and bigger dots have more connections. Drag to turn, click a dot to read more.', 'aoc'),
-      'age'    => __('Each dot is a person: year of birth across, age at best-known work up the side. Click a dot to see the work.', 'aoc'),
+      'age'    => __('Each dot is a person: year of birth across, age at best-known work up the side. Bigger dots have more connections. Click a dot to see the work.', 'aoc'),
       'link'   => __('%d connection', 'aoc'),
       'links'  => __('%d connections', 'aoc'),
       'known'  => __('best-known work %1$s (%2$d), aged %3$d', 'aoc'),

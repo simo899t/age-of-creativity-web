@@ -6,6 +6,7 @@
  *           number of connections
  *   age     a plain chart: birth year across, age at their best-known work up
  *           the side, with a line through the typical age in each century
+ * A dot looks the same in both views.
  * Hover shows a name, click opens a short card. Dots that overlap under the
  * pointer slide apart up and down so each one can be picked.
  *
@@ -218,8 +219,7 @@
     var is3D = function () { return view === 'cloud'; };
 
     function layout(animate) {
-      // The chart uses equal dots; size only means something in the network.
-      people.forEach(function (p) { p.r = (view === 'age' ? 5 : p.r0) * grow; });
+      people.forEach(function (p) { p.r = p.r0 * grow; });
       var pos = views[view]();
       people.forEach(function (p, i) {
         p.tx = pos[i][0]; p.ty = pos[i][1]; p.tz = pos[i][2];
@@ -329,7 +329,7 @@
     var ui = getComputedStyle(root).getPropertyValue('--aoc-ui-font') || 'sans-serif';
 
     // Median age at best-known work for each century of births. Centuries with
-    // fewer than three people are left out rather than drawn from too little.
+    // only one person are left out, since one age is not a typical one.
     function typicalAges() {
       var groups = {};
       people.forEach(function (p) {
@@ -338,7 +338,7 @@
         (groups[century] = groups[century] || []).push(p.keyYear - p.born);
       });
       return Object.keys(groups).map(Number).sort(function (x, y) { return x - y; }).filter(function (c) {
-        return groups[c].length >= 3;
+        return groups[c].length >= 2;
       }).map(function (c) {
         var list = groups[c].sort(function (x, y) { return x - y; });
         var mid = Math.floor(list.length / 2);
@@ -490,18 +490,21 @@
         }
         var r = p.rs * p.p * (p === hover || p === sel ? 1.3 : 1);
         ctx.beginPath(); ctx.arc(p.dx, p.dy, r, 0, TAU);
-        ctx.fillStyle = rgba(col, (0.28 + 0.57 * (1 - net)) * al); ctx.fill();
+        ctx.fillStyle = rgba(col, 0.48 * al); ctx.fill();
         ctx.strokeStyle = rgba(col, 0.85 * al); ctx.lineWidth = 1; ctx.stroke();
         ctx.beginPath(); ctx.arc(p.dx, p.dy, 1.6, 0, TAU);
-        ctx.fillStyle = 'rgba(0,0,0,' + 0.7 * al * net + ')'; ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,' + 0.7 * al + ')'; ctx.fill();
 
         var showLabel = p !== sel && ((sel && isRelated(p)) || p === hover || (fan && fan.members.indexOf(p) >= 0) || (only && !focus && p.field === only));
         if (showLabel) {
           var label = view === 'age' && only && !focus && hasAge(p) ? p.short + ' (' + (p.keyYear - p.born) + ')' : p.short;
           ctx.font = (p === hover ? 17 : 13) + 'px ' + display;
           ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,' + 0.9 * p.al + ')';
-          ctx.strokeText(label, p.dx + r + 5, p.dy + 4);
-          ctx.fillStyle = ink; ctx.globalAlpha = p.al; ctx.fillText(label, p.dx + r + 5, p.dy + 4); ctx.globalAlpha = 1;
+          // A name that would run off the right edge goes left of its dot.
+          var lx = p.dx + r + 5;
+          if (lx + ctx.measureText(label).width > W - 4) lx = p.dx - r - 5 - ctx.measureText(label).width;
+          ctx.strokeText(label, lx, p.dy + 4);
+          ctx.fillStyle = ink; ctx.globalAlpha = p.al; ctx.fillText(label, lx, p.dy + 4); ctx.globalAlpha = 1;
         }
       });
 
