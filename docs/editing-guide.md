@@ -53,7 +53,7 @@ The people on the timeline are not on a page. They have their own section in the
 
 A connection only needs ticking on one of the two people; the line is drawn both ways.
 
-The big title and the question on the front page come from **Settings → General** (*Site Title* and *Tagline*). The text under the timeline is the *Home* page, which you edit like any other page.
+The project's name and subtitle come from **Settings → General** (*Site Title* and *Tagline*). The name shows at the top of every page, and both show at the bottom of every page and in the browser tab of the front page. The question in large type on the front page is separate: go to **Appearance → Editor → Templates → Front Page**, click the *Creators timeline* block and change *Headline question* in the right-hand panel. The text under the timeline is the *Home* page, which you edit like any other page.
 
 ## News posts
 

@@ -21,7 +21,7 @@
     <!-- wp:column {"width":"58.34%"} -->
     <div class="wp-block-column" style="flex-basis:58.34%">
       <!-- wp:paragraph {"className":"aoc-lead"} -->
-      <p class="aoc-lead">Age of Creativity studies how creative work develops across a whole life, from first works to the last. We follow composers, artists, writers and scientists from the Renaissance to the twentieth century, and compare when and under what circumstances their work changed.</p>
+      <p class="aoc-lead">The Age of Creativity studies how creative work develops across a whole life, from first works to the last. We follow composers, artists, writers and scientists from the Renaissance to the twentieth century, and compare when and under what circumstances their work changed.</p>
       <!-- /wp:paragraph -->
       <!-- wp:paragraph {"className":"aoc-links"} -->
       <p class="aoc-links"><a href="<?php echo esc_url(home_url('/about/')); ?>">Read about the project</a> <a href="<?php echo esc_url(home_url('/output/research/')); ?>">Research</a> <a href="<?php echo esc_url(home_url('/team/')); ?>">The team</a></p>

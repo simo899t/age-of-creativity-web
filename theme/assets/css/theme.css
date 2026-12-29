@@ -977,6 +977,12 @@ a:where(:not(.wp-element-button)):hover {
   color: var(--wp--preset--color--ink);
   text-decoration: none;
 }
+.aoc-footer .aoc-footer__tagline {
+  margin: 0 0 0.5rem;
+  font-family: var(--wp--preset--font-family--display);
+  font-size: 1rem;
+  line-height: 1.35;
+}
 .aoc-footer__small {
   margin: 0;
   max-width: 34rem;

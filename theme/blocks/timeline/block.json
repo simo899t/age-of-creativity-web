@@ -17,6 +17,10 @@
       "type": "string",
       "default": "A research project"
     },
+    "question": {
+      "type": "string",
+      "default": "How does creativity evolve across the life course?"
+    },
     "note": {
       "type": "string",
       "default": "For illustration only. A hand-picked sample of people, with example connections and best-known works that have not yet been checked against sources."

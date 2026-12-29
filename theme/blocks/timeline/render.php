@@ -23,7 +23,7 @@ foreach ($data['fields'] as $f) {
 }
 
 $title    = get_bloginfo('name');
-$question = get_bloginfo('description');
+$question = trim($attributes['question'] ?? '');
 // Set the small connecting words of the title in italics ("Age *of* Creativity").
 $title_html = preg_replace(
     '/(?<=\s)(of|and|the|in|on|for|&amp;)(?=\s)/i',

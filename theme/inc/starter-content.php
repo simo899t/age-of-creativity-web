@@ -76,10 +76,10 @@ function aoc_install_starter_content() {
     aoc_install_navigation($pages);
 
     if (in_array(get_option('blogname'), ['', 'WordPress', 'My WordPress Website', 'My Blog'], true)) {
-        update_option('blogname', 'Age of Creativity');
+        update_option('blogname', 'The Age of Creativity');
     }
     if (in_array(get_option('blogdescription'), ['', 'Just another WordPress site'], true)) {
-        update_option('blogdescription', 'How does creativity evolve across the life course?');
+        update_option('blogdescription', 'Understanding How Creativity Persists into Later Life');
     }
     if (!empty($pages['home']) && (get_option('show_on_front') !== 'page' || !get_post(get_option('page_on_front')))) {
         update_option('show_on_front', 'page');
@@ -288,7 +288,7 @@ function aoc_install_pages() {
         ],
         'team' => [
             'title'   => 'Team',
-            'excerpt' => 'The researchers behind Age of Creativity.',
+            'excerpt' => 'The researchers behind The Age of Creativity.',
             'content' => aoc_team_page_content(),
         ],
         'output' => [

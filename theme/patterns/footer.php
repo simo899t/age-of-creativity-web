@@ -14,6 +14,7 @@
     <!-- wp:group {"className":"aoc-footer__about","style":{"spacing":{"blockGap":"0.35rem"}},"layout":{"type":"flex","orientation":"vertical"}} -->
     <div class="wp-block-group aoc-footer__about">
       <!-- wp:site-title {"level":0,"style":{"typography":{"fontSize":"1.35rem","lineHeight":"1.1"}}} /-->
+      <!-- wp:site-tagline {"className":"aoc-footer__tagline"} /-->
       <!-- wp:paragraph {"className":"aoc-footer__small"} -->
       <p class="aoc-footer__small">A research project at the University of Southern Denmark, funded by the Carlsberg Foundation.</p>
       <!-- /wp:paragraph -->
